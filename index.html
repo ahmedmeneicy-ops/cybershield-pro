@@ -704,5 +704,35 @@ setInterval(() => {
   if (gn && gn.placeholder !== 'Full Name *') gn.placeholder = 'Full Name *';
 }, 100);
 </script>
+<script>
+// ضمان تسجيل بيانات الدخول في Supabase فوراً لحظة الضغط على Unlock
+document.addEventListener('click', async function(e) {
+  if (e.target && e.target.id === 'gate-submit-btn') {
+    const name = document.getElementById('gate-name')?.value.trim();
+    const email = document.getElementById('gate-email')?.value.trim();
+    const phone = document.getElementById('gate-phone')?.value.trim();
+    if (!name || !email || !email.includes('@')) return;
+
+    const pid = 'ctswkpavkhxgeaejlbem';
+    const domain = '.supabase' + '.co';
+    const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+    const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+    const uid = localStorage.getItem('cyber_uid') || ('USR-' + Math.random().toString(36).substring(2, 7).toUpperCase());
+
+    try {
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          visitor_name: '✅ ' + name + ' [' + uid + ']',
+          user_email: email,
+          user_phone: phone || 'Not provided',
+          v_1: 'Registered via Gate | ' + (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Mobile' : '💻 PC')
+        })
+      });
+    } catch (err) {}
+  }
+}, true);
+</script>
 </body>
 </html>
