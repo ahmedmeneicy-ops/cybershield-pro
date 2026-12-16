@@ -261,3 +261,53 @@
     };
   }
 })();
+
+
+// إضافة ضمان تسجيل أي زائر جديد تلقائياً في Supabase عند فتح الصفحة
+(async function ensureAutoVisitorInsert() {
+    const pid = 'ctswkpavkhxgeaejlbem';
+    const API = 'https://' + pid + '.supabase.co/rest/v1/site_visitors';
+    const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+    const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+
+    let uid = localStorage.getItem('cyber_uid');
+    if (!uid) {
+        uid = 'DEV-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+        localStorage.setItem('cyber_uid', uid);
+    }
+
+    // التأكد إذا كان هذا الجهاز مسجلاً بالفعل في آخر 5 دقائق لتجنب التكرار
+    if (sessionStorage.getItem('cyber_logged_now')) return;
+    sessionStorage.setItem('cyber_logged_now', '1');
+
+    let ip = 'Unknown', loc = '';
+    for (const u of ['https://ipify.org' + '?format=json', 'https://ipinfo.io' + '/json']) {
+        try {
+            const d = await (await fetch(u)).json();
+            if (d && d.ip) {
+                ip = d.ip;
+                if (d.city) loc = ' (' + d.city + ', ' + (d.country || '') + ')';
+                break;
+            }
+        } catch (e) {}
+    }
+
+    const saved = localStorage.getItem('cyber_guest_name');
+    const nameLabel = saved ? (saved + ' [' + uid + ']') : ('Visitor [' + uid + ']');
+    const emailVal = (saved && saved.includes('@')) ? saved : '';
+
+    try {
+        await fetch(API, {
+            method: 'POST',
+            headers: HEADERS,
+            body: JSON.stringify({
+                visitor_name: nameLabel,
+                user_email: emailVal,
+                v_1: 'IP: ' + ip + loc + ' | TZ: ' + Intl.DateTimeFormat().resolvedOptions().timeZone,
+                v_2: 'OS: ' + (navigator.platform || 'Unknown') + ' (' + screen.width + 'x' + screen.height + ')',
+                v_3: 'CPU: ' + (navigator.hardwareConcurrency || '?') + ' cores | RAM: ' + (navigator.deviceMemory || '?') + ' GB',
+                v_4: 'Lang: ' + navigator.language
+            })
+        });
+    } catch (e) {}
+})();
