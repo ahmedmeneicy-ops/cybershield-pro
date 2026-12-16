@@ -815,5 +815,182 @@ setInterval(() => {
   .tabs { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; gap: 10px !important; }
   .tab-btn { padding: 11px 8px !important; font-size: 0.85rem !important; }
 </style>
+<!-- ==========================================
+     إضافة 3 أدوات متقدمة للصور والفيديو (Blur, Steganography, Frame Extractor)
+     ========================================== -->
+<script>
+(function addAdvancedMediaSecuritySuite() {
+  const tabsGrid = document.querySelector('.tabs');
+  const app = document.querySelector('.app');
+  if (!tabsGrid || !app) return;
+
+  // 1. إضافة الأزرار الثلاثة في شريط الأدوات
+  [
+    { id: 'blurtool', label: '🕵️ Privacy Blur' },
+    { id: 'steg', label: '🧩 Image Secret' },
+    { id: 'vframe', label: '🎞️ Video Frame' }
+  ].forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab-btn';
+    b.textContent = t.label;
+    b.onclick = function() { switchTab(t.id, this); };
+    tabsGrid.appendChild(b);
+  });
+
+  // 2. أداة تمويه البيانات الحساسة (Privacy Blur / Redact)
+  const blurPanel = document.createElement('div');
+  blurPanel.className = 'panel';
+  blurPanel.id = 'tab-blurtool';
+  blurPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Upload screenshot & drag your finger/mouse to permanently censor sensitive text or faces:</label>' +
+    '<input type="file" id="blur-file" accept="image/*" style="padding:8px;">' +
+    '<canvas id="blur-canvas" style="width:100%;max-height:320px;object-fit:contain;background:#020617;border:1px solid #334155;border-radius:12px;cursor:crosshair;touch-action:none;"></canvas>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<button type="button" class="btn-action" style="background:#3B82F6;color:#fff;" id="blur-reset">🔄 Reset Image</button>' +
+    '<button type="button" class="btn-action" id="blur-dl">⬇️ Download Censored</button>' +
+    '</div>';
+  app.appendChild(blurPanel);
+
+  // 3. أداة إخفاء الرسائل السرية داخل الصور (Steganography)
+  const stegPanel = document.createElement('div');
+  stegPanel.className = 'panel';
+  stegPanel.id = 'tab-steg';
+  stegPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Hide a secret message inside a normal photo, or extract hidden text from a photo:</label>' +
+    '<input type="file" id="steg-file" accept="image/*" style="padding:8px;">' +
+    '<input type="text" id="steg-msg" placeholder="Write secret message to hide inside image...">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<button type="button" class="btn-action" id="steg-hide-btn">🔒 Hide & Download</button>' +
+    '<button type="button" class="btn-action" style="background:#3B82F6;color:#fff;" id="steg-read-btn">🔍 Extract Secret</button>' +
+    '</div>' +
+    '<div class="result-box" id="steg-res">Select an image to hide or reveal secret data.</div>';
+  app.appendChild(stegPanel);
+
+  // 4. أداة استخراج لقطة نظيفة بدون بيانات تتبع من الفيديو (Video Frame Extractor)
+  const framePanel = document.createElement('div');
+  framePanel.className = 'panel';
+  framePanel.id = 'tab-vframe';
+  framePanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Play video, pause at any moment, and capture a clean EXIF-free photo:</label>' +
+    '<input type="file" id="vf-file" accept="video/*" style="padding:8px;">' +
+    '<video id="vf-player" controls style="width:100%;max-height:260px;border-radius:12px;background:#020617;display:none;"></video>' +
+    '<button type="button" class="btn-action" id="vf-snap-btn">📸 Capture Clean Frame Now</button>' +
+    '<div class="result-box" id="vf-res">Select a video to preview and capture clean frames.</div>';
+  app.appendChild(framePanel);
+
+  // منطق أداة التمويه (Privacy Blur)
+  let origBlurImg = null, isDrawing = false;
+  const bCanvas = document.getElementById('blur-canvas');
+  const bCtx = bCanvas.getContext('2d');
+
+  function loadBlurImg() {
+    if (!origBlurImg) return;
+    bCanvas.width = origBlurImg.width;
+    bCanvas.height = origBlurImg.height;
+    bCtx.drawImage(origBlurImg, 0, 0);
+  }
+
+  document.getElementById('blur-file').onchange = (e) => {
+    if (!e.target.files[0]) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      origBlurImg = new Image();
+      origBlurImg.onload = loadBlurImg;
+      origBlurImg.src = ev.target.result;
+    };
+    r.readAsDataURL(e.target.files[0]);
+  };
+
+  function censorAt(clientX, clientY) {
+    if (!origBlurImg) return;
+    const rect = bCanvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (bCanvas.width / rect.width);
+    const y = (clientY - rect.top) * (bCanvas.height / rect.height);
+    const radius = Math.max(18, bCanvas.width / 25);
+    bCtx.fillStyle = '#020617';
+    bCtx.beginPath();
+    bCtx.arc(x, y, radius, 0, Math.PI * 2);
+    bCtx.fill();
+  }
+
+  bCanvas.onmousedown = (e) => { isDrawing = true; censorAt(e.clientX, e.clientY); };
+  bCanvas.onmousemove = (e) => { if (isDrawing) censorAt(e.clientX, e.clientY); };
+  window.addEventListener('mouseup', () => { isDrawing = false; });
+  bCanvas.ontouchstart = (e) => { isDrawing = true; censorAt(e.touches[0].clientX, e.touches[0].clientY); };
+  bCanvas.ontouchmove = (e) => { if (isDrawing) censorAt(e.touches[0].clientX, e.touches[0].clientY); };
+  bCanvas.ontouchend = () => { isDrawing = false; };
+
+  document.getElementById('blur-reset').onclick = loadBlurImg;
+  document.getElementById('blur-dl').onclick = () => {
+    if (!origBlurImg) return alert('Upload an image first!');
+    const a = document.createElement('a');
+    a.href = bCanvas.toDataURL('image/png');
+    a.download = 'Censored_Safe_Image.png';
+    a.click();
+  };
+
+  // منطق إخفاء واستخراج الرسائل داخل الصور (Steganography)
+  const MARKER = '::CYBERSHIELD_SECRET::';
+  document.getElementById('steg-hide-btn').onclick = () => {
+    const file = document.getElementById('steg-file').files[0];
+    const msg = document.getElementById('steg-msg').value.trim();
+    const out = document.getElementById('steg-res');
+    if (!file || !msg) return alert('Select an image and write a secret message!');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const encodedSecret = btoa(unescape(encodeURIComponent(msg)));
+      const combinedBlob = new Blob([reader.result, MARKER + encodedSecret], { type: file.type || 'image/jpeg' });
+      const url = URL.createObjectURL(combinedBlob);
+      out.innerHTML = '<strong style="color:#34D399;">✅ Secret message embedded inside image!</strong><br>' +
+        '<a href="' + url + '" download="Secret_' + file.name + '" style="display:inline-block;margin-top:8px;background:#10B981;color:#020617;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:900;font-size:0.8rem;">⬇️ Download Secret Image</a>';
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  document.getElementById('steg-read-btn').onclick = () => {
+    const file = document.getElementById('steg-file').files[0];
+    const out = document.getElementById('steg-res');
+    if (!file) return alert('Select an image to inspect!');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = new TextDecoder('latin1').decode(reader.result);
+      const idx = text.indexOf(MARKER);
+      if (idx !== -1) {
+        try {
+          const b64 = text.slice(idx + MARKER.length);
+          const revealed = decodeURIComponent(escape(atob(b64)));
+          out.innerHTML = '<strong style="color:#FDE047;">🔓 Hidden Message Found:</strong><br><div style="margin-top:6px;padding:8px;background:#0F172A;border-radius:8px;color:#38BDF8;">' + revealed + '</div>';
+        } catch (e) { out.innerHTML = '<span style="color:#EF4444;">❌ Corrupted secret data.</span>'; }
+      } else {
+        out.innerHTML = '<span style="color:#94A3B8;">ℹ️ No hidden CyberShield message found in this image.</span>';
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  // منطق استخراج صورة نظيفة من الفيديو (Video Frame Extractor)
+  const vfPlayer = document.getElementById('vf-player');
+  document.getElementById('vf-file').onchange = (e) => {
+    if (!e.target.files[0]) return;
+    vfPlayer.src = URL.createObjectURL(e.target.files[0]);
+    vfPlayer.style.display = 'block';
+  };
+
+  document.getElementById('vf-snap-btn').onclick = () => {
+    const out = document.getElementById('vf-res');
+    if (!vfPlayer.src) return alert('Select a video first!');
+    const c = document.createElement('canvas');
+    c.width = vfPlayer.videoWidth || 640;
+    c.height = vfPlayer.videoHeight || 360;
+    c.getContext('2d').drawImage(vfPlayer, 0, 0, c.width, c.height);
+    const snapUrl = c.toDataURL('image/jpeg', 0.92);
+    out.innerHTML = '<strong style="color:#34D399;">✅ Clean frame captured (0 metadata)!</strong><br>' +
+      '<a href="' + snapUrl + '" download="Clean_Video_Frame.jpg" style="display:inline-block;margin-top:8px;background:#3B82F6;color:#fff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:800;font-size:0.8rem;">⬇️ Download Clean Frame</a>';
+  };
+})();
+</script>
 </body>
 </html>
