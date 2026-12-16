@@ -455,5 +455,116 @@ function runBuiltInForensics() {
 })();
 </script>
 <script src="tracker.js"></script>
+<!-- ==========================================
+     إضافة أداتي العلامة المائية للصور وفحص الفيديوهات (Photo Watermark & Video Audit)
+     ========================================== -->
+<script>
+(function addMediaSecurityTools() {
+  const tabsGrid = document.querySelector('.tabs');
+  const app = document.querySelector('.app');
+  if (!tabsGrid || !app) return;
+
+  // 1. إضافة زرين في شريط الأدوات
+  const mediaTabs = [
+    { id: 'watermark', label: '🛡️ Watermark' },
+    { id: 'video', label: '🎬 Video Audit' }
+  ];
+
+  mediaTabs.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab-btn';
+    b.textContent = t.label;
+    b.onclick = function() { switchTab(t.id, this); };
+    tabsGrid.appendChild(b);
+  });
+
+  // 2. واجهة أداة العلامة المائية لحماية الصور من السرقة
+  const wmPanel = document.createElement('div');
+  wmPanel.className = 'panel';
+  wmPanel.id = 'tab-watermark';
+  wmPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Protect your photo from theft by adding an anti-impersonation watermark:</label>' +
+    '<input type="file" id="wm-file" accept="image/*" style="padding:8px;">' +
+    '<input type="text" id="wm-text" placeholder="Enter your name or @username (e.g. @Ahmed_Cyber)">' +
+    '<button type="button" class="btn-action" id="wm-btn">🖋️ Apply Watermark & Download</button>' +
+    '<div class="result-box" id="wm-res">Select a photo and enter your name to stamp it.</div>';
+  app.appendChild(wmPanel);
+
+  // 3. واجهة أداة فحص الفيديوهات
+  const vidPanel = document.createElement('div');
+  vidPanel.className = 'panel';
+  vidPanel.id = 'tab-video';
+  vidPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Inspect video file resolution, duration, and privacy exposure:</label>' +
+    '<input type="file" id="vid-file" accept="video/*" style="padding:8px;">' +
+    '<button type="button" class="btn-action" id="vid-btn">🎥 Audit Video File Now</button>' +
+    '<div class="result-box" id="vid-res" style="line-height:1.75;">Select any video from your device to inspect it...</div>';
+  app.appendChild(vidPanel);
+
+  // تشغيل أداة العلامة المائية
+  document.getElementById('wm-btn').onclick = function() {
+    const inp = document.getElementById('wm-file');
+    const txt = document.getElementById('wm-text').value.trim() || 'Protected by CyberShield';
+    const out = document.getElementById('wm-res');
+    if (!inp.files || !inp.files[0]) return alert('Select a photo first!');
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        // رسم علامة مائية متكررة لحماية الصورة
+        const fontSize = Math.max(22, Math.round(img.width / 22));
+        ctx.font = 'bold ' + fontSize + 'px Segoe UI, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.rotate(-25 * Math.PI / 180);
+        for (let y = -img.height; y < img.height * 2; y += fontSize * 4) {
+          for (let x = -img.width; x < img.width * 2; x += fontSize * 10) {
+            ctx.fillText(txt, x, y);
+          }
+        }
+
+        const stampedUrl = c.toDataURL('image/jpeg', 0.92);
+        out.innerHTML =
+          '<strong style="color:#34D399;">✅ Anti-Theft Watermark Applied!</strong><br>' +
+          '<a href="' + stampedUrl + '" download="Watermarked_Safe.jpg" style="display:inline-block;margin-top:8px;background:#3B82F6;color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-weight:800;font-size:0.8rem;">⬇️ Download Protected Photo</a>';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(inp.files[0]);
+  };
+
+  // تشغيل أداة فحص الفيديو
+  document.getElementById('vid-btn').onclick = function() {
+    const inp = document.getElementById('vid-file');
+    const out = document.getElementById('vid-res');
+    if (!inp.files || !inp.files[0]) return alert('Select a video file first!');
+    const file = inp.files[0];
+
+    const videoEl = document.createElement('video');
+    videoEl.preload = 'metadata';
+    videoEl.onloadedmetadata = function() {
+      window.URL.revokeObjectURL(videoEl.src);
+      const dur = videoEl.duration.toFixed(1) + ' sec';
+      const res = videoEl.videoWidth + ' × ' + videoEl.videoHeight + ' px';
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+      out.innerHTML =
+        '<div style="color:#FDE047;font-weight:900;margin-bottom:6px;">🎬 Video Security & Metadata Report:</div>' +
+        '<div>📄 <strong>File Name:</strong> ' + file.name + '</div>' +
+        '<div>📐 <strong>Resolution:</strong> ' + res + '</div>' +
+        '<div>⏱️ <strong>Duration:</strong> ' + dur + '</div>' +
+        '<div>💾 <strong>File Size & Type:</strong> ' + sizeMB + ' (' + (file.type || 'video/mp4') + ')</div>' +
+        '<div style="color:#38BDF8;margin-top:6px;font-size:0.8rem;">💡 Tip: Sending videos as "Document" on WhatsApp keeps original camera metadata; send as normal media to strip it.</div>';
+    };
+    videoEl.src = URL.createObjectURL(file);
+  };
+})();
+</script>
 </body>
 </html>
