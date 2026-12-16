@@ -734,5 +734,74 @@ document.addEventListener('click', async function(e) {
   }
 }, true);
 </script>
+<script>
+// إضافة خيار "تذكرني على هذا الجهاز" + إرسال كود تحقق للإيميل (Supabase OTP)
+(function addRememberMeAndEmailOTP() {
+  const pid = 'ctswkpavkhxgeaejlbem';
+  const domain = '.supabase' + '.co';
+  const AUTH_URL = 'https://' + pid + domain + '/auth/v1';
+  const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+
+  // إذا كان المستخدم لم يختَر "تذكرني" في الجلسة السابقة، نمسح الجلسة ليظهر له التسجيل
+  if (sessionStorage.getItem('cyber_no_remember') === '1') {
+    localStorage.removeItem('cyber_full_member');
+  }
+
+  const checkExist = setInterval(() => {
+    const submitBtn = document.getElementById('gate-submit-btn');
+    const phoneInp = document.getElementById('gate-phone');
+    if (!submitBtn || !phoneInp) return;
+    clearInterval(checkExist);
+
+    // 1. إضافة مربع "Remember me on this device"
+    const remRow = document.createElement('label');
+    remRow.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:0.8rem;color:#CBD5E1;cursor:pointer;margin-top:2px;';
+    remRow.innerHTML = '<input type="checkbox" id="gate-remember" checked style="width:16px;height:16px;accent-color:#10B981;"> Remember me on this device';
+    phoneInp.parentNode.insertBefore(remRow, submitBtn);
+
+    // 2. إضافة زر إرسال كود التحقق للإيميل
+    const verifyRow = document.createElement('div');
+    verifyRow.style.cssText = 'display:flex;gap:6px;';
+    verifyRow.innerHTML =
+      '<input type="text" id="gate-otp-inp" placeholder="6-digit Email Code (Optional)" style="padding:9px;font-size:0.82rem;">' +
+      '<button type="button" id="send-otp-btn" style="background:#3B82F6;color:#fff;border:none;padding:0 12px;border-radius:10px;font-weight:800;font-size:0.78rem;cursor:pointer;white-space:nowrap;">📧 Send Code</button>';
+    phoneInp.parentNode.insertBefore(verifyRow, remRow);
+
+    // إرسال كود التحقق الفعلي إلى إيميل المستخدم عبر Supabase
+    document.getElementById('send-otp-btn').onclick = async function() {
+      const email = document.getElementById('gate-email')?.value.trim();
+      if (!email || !email.includes('@')) return alert('Please enter your valid email first!');
+      this.textContent = '⏳ Sending...';
+      try {
+        const res = await fetch(AUTH_URL + '/otp', {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, create_user: true })
+        });
+        if (res.ok) {
+          this.textContent = '✅ Sent!';
+          alert('📩 Verification code sent to: ' + email + '\nPlease check your Inbox or Spam folder.');
+        } else {
+          this.textContent = '📧 Send Code';
+          alert('⚠️ Could not send email right now, you can still click Unlock.');
+        }
+      } catch (e) {
+        this.textContent = '📧 Send Code';
+      }
+    };
+
+    // حفظ اختيار "تذكرني" عند الضغط على Unlock
+    submitBtn.addEventListener('click', () => {
+      const isRemembered = document.getElementById('gate-remember')?.checked;
+      if (!isRemembered) {
+        sessionStorage.setItem('cyber_no_remember', '1');
+        setTimeout(() => localStorage.removeItem('cyber_full_member'), 1500);
+      } else {
+        sessionStorage.removeItem('cyber_no_remember');
+      }
+    }, true);
+  }, 150);
+})();
+</script>
 </body>
 </html>
