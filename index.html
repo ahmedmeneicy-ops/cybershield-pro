@@ -1083,5 +1083,134 @@ document.addEventListener('change', function(e) {
   }
 }, true);
 </script>
+<!-- ==========================================
+     ترقية المستوى المتقدم: DNS Lookup + Pwned Password API + AES-256
+     ========================================== -->
+<script>
+(function addEnterpriseCyberTools() {
+  const tabsGrid = document.querySelector('.tabs');
+  const app = document.querySelector('.app');
+  if (!tabsGrid || !app) return;
+
+  // 1. إضافة الأزرار الثلاثة المتقدمة
+  [
+    { id: 'dns', label: '🌍 DNS Intel' },
+    { id: 'pwned', label: '💀 Breach Check' },
+    { id: 'aes', label: '🏛️ AES-256' }
+  ].forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab-btn';
+    b.textContent = t.label;
+    b.onclick = function() { switchTab(t.id, this); };
+    tabsGrid.appendChild(b);
+  });
+
+  // 2. واجهة فحص السجلات الحقيقية للدومين (Google DNS API)
+  const dnsPanel = document.createElement('div');
+  dnsPanel.className = 'panel';
+  dnsPanel.id = 'tab-dns';
+  dnsPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Query Live DNS Records (Server IP & Security Records):</label>' +
+    '<input type="text" id="dns-domain" placeholder="e.g. google.com or dmu.edu.eg">' +
+    '<button type="button" class="btn-action" id="dns-btn">🛰️ Lookup Live DNS Records</button>' +
+    '<div class="result-box" id="dns-res" style="line-height:1.7;font-size:0.8rem;">Enter any domain name to inspect its real infrastructure.</div>';
+  app.appendChild(dnsPanel);
+
+  // 3. واجهة فحص تسريب الباسوورد الحقيقي (HaveIBeenPwned k-Anonymity API)
+  const pwnPanel = document.createElement('div');
+  pwnPanel.className = 'panel';
+  pwnPanel.id = 'tab-pwned';
+  pwnPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Check if a password appeared in real global data breaches (Zero-Knowledge SHA-1):</label>' +
+    '<input type="password" id="pwn-inp" placeholder="Enter password to check against breach database...">' +
+    '<button type="button" class="btn-action" id="pwn-btn">🔍 Check Global Breach Database</button>' +
+    '<div class="result-box" id="pwn-res">Your password never leaves your device; only the first 5 hash characters are queried.</div>';
+  app.appendChild(pwnPanel);
+
+  // 4. واجهة التشفير العسكري AES-256-GCM
+  const aesPanel = document.createElement('div');
+  aesPanel.className = 'panel';
+  aesPanel.id = 'tab-aes';
+  aesPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Bank-Grade AES-256-GCM Authenticated Encryption:</label>' +
+    '<textarea id="aes-msg" rows="2" placeholder="Secret message or encrypted payload..."></textarea>' +
+    '<input type="password" id="aes-pass" placeholder="Master Encryption Key">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<button type="button" class="btn-action" id="aes-enc">🔒 AES-256 Encrypt</button>' +
+    '<button type="button" class="btn-action" style="background:#3B82F6;color:#fff;" id="aes-dec">🔓 AES-256 Decrypt</button>' +
+    '</div>' +
+    '<div class="result-box" id="aes-out" style="word-break:break-all;font-size:0.78rem;">AES-256 output will appear here...</div>';
+  app.appendChild(aesPanel);
+
+  // تشغيل فحص DNS الحقيقي
+  document.getElementById('dns-btn').onclick = async () => {
+    const dom = document.getElementById('dns-domain').value.trim().replace(/^https?:\/\//, '').split('/')[0];
+    const out = document.getElementById('dns-res');
+    if (!dom) return;
+    out.innerHTML = '⏳ Querying Google DNS servers...';
+    try {
+      const aRes = await (await fetch('https://dns' + '.google/resolve?name=' + encodeURIComponent(dom) + '&type=A')).json();
+      const mxRes = await (await fetch('https://dns' + '.google/resolve?name=' + encodeURIComponent(dom) + '&type=MX')).json();
+      const ips = aRes.Answer ? aRes.Answer.map(r => r.data).join(', ') : 'No A records found';
+      const mail = mxRes.Answer ? mxRes.Answer.map(r => r.data).slice(0, 2).join(' | ') : 'No Mail server';
+      out.innerHTML =
+        '<strong style="color:#34D399;">✅ Live DNS Intel for ' + dom + ':</strong><br>' +
+        '🖥️ <strong>Server IP(s):</strong> ' + ips + '<br>' +
+        '📧 <strong>Mail Servers (MX):</strong> ' + mail;
+    } catch (e) { out.innerHTML = '❌ DNS lookup failed.'; }
+  };
+
+  // تشغيل فحص التسريبات الحقيقي (k-Anonymity)
+  document.getElementById('pwn-btn').onclick = async () => {
+    const pwd = document.getElementById('pwn-inp').value;
+    const out = document.getElementById('pwn-res');
+    if (!pwd) return;
+    out.innerHTML = '⏳ Checking billions of breached records securely...';
+    const buf = new TextEncoder().encode(pwd);
+    const hashBuf = await crypto.subtle.digest('SHA-1', buf);
+    const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const prefix = hex.slice(0, 5), suffix = hex.slice(5);
+    try {
+      const text = await (await fetch('https://api.pwnedpasswords' + '.com/range/' + prefix)).text();
+      const match = text.split('\n').find(line => line.startsWith(suffix));
+      if (match) {
+        const count = parseInt(match.split(':')[1], 10).toLocaleString();
+        out.innerHTML = '<strong style="color:#EF4444;">🚨 COMPROMISED!</strong><br>This password appeared <strong>' + count + ' times</strong> in real data breaches. Never use it!';
+      } else {
+        out.innerHTML = '<strong style="color:#10B981;">🛡️ SAFE:</strong><br>0 matches found in known global data breaches!';
+      }
+    } catch (e) { out.innerHTML = '⚠️ Could not reach breach API.'; }
+  };
+
+  // تشغيل AES-256-GCM
+  async function getAesKey(pass, salt) {
+    const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  document.getElementById('aes-enc').onclick = async () => {
+    const msg = document.getElementById('aes-msg').value, pass = document.getElementById('aes-pass').value;
+    if (!msg || !pass) return alert('Enter message and Master Key!');
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await getAesKey(pass, salt);
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(msg)));
+    const combined = new Uint8Array(salt.length + iv.length + cipher.length);
+    combined.set(salt, 0); combined.set(iv, 16); combined.set(cipher, 28);
+    document.getElementById('aes-out').textContent = btoa(String.fromCharCode(...combined));
+  };
+
+  document.getElementById('aes-dec').onclick = async () => {
+    const b64 = document.getElementById('aes-msg').value.trim(), pass = document.getElementById('aes-pass').value;
+    if (!b64 || !pass) return;
+    try {
+      const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const key = await getAesKey(pass, raw.slice(0, 16));
+      const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, key, raw.slice(28));
+      document.getElementById('aes-out').textContent = new TextDecoder().decode(dec);
+    } catch (e) { document.getElementById('aes-out').textContent = '❌ Decryption failed: Wrong Master Key or corrupted data!'; }
+  };
+})();
+</script>
 </body>
 </html>
