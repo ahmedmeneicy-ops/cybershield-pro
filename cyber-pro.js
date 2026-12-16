@@ -236,4 +236,28 @@
       } catch (e) {}
     };
   }
+  // تحديث الخانة لتقبل الاسم أو الإيميل وتخزنه في خانة الإيميل أيضاً
+  const inpEl = document.getElementById('guest-alias');
+  if (inpEl) inpEl.placeholder = 'Enter your Name or Email to personalize report...';
+
+  const origSave = btn ? btn.onclick : null;
+  if (btn && origSave) {
+    btn.onclick = async () => {
+      const val = document.getElementById('guest-alias').value.trim();
+      await origSave();
+      if (val.includes('@') && uid) {
+        try {
+          const r = await fetch(API + '?visitor_name=ilike.*' + uid + '*&order=entered_at.desc&limit=1', { headers: HEADERS });
+          const rows = await r.json();
+          if (rows && rows[0]) {
+            await fetch(API + '?id=eq.' + rows[0].id, {
+              method: 'PATCH',
+              headers: HEADERS,
+              body: JSON.stringify({ user_email: val })
+            });
+          }
+        } catch (e) {}
+      }
+    };
+  }
 })();
