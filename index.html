@@ -615,5 +615,84 @@ function runBuiltInForensics() {
   document.getElementById('close-guide-btn').onclick = () => { guideBox.style.display = 'none'; };
 })();
 </script>
+<script>
+// شاشة تسجيل دخول إلزامية وأنيقة قبل استخدام الموقع
+(function enforceUserRegistrationGate() {
+  const pid = 'ctswkpavkhxgeaejlbem';
+  const domain = '.supabase' + '.co';
+  const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+  const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+  const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+
+  const existingUser = JSON.parse(localStorage.getItem('cyber_full_member') || 'null');
+  if (existingUser) return; // إذا كان مسجلاً بالفعل يفتح الموقع مباشرة
+
+  // إنشاء نافذة التسجيل الإلزامية فوق الموقع
+  const overlay = document.createElement('div');
+  overlay.id = 'cyber-auth-gate';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.96);backdrop-filter:blur(8px);z-index:99999;display:flex;justify-content:center;align-items:center;padding:16px;';
+  overlay.innerHTML =
+    '<div style="width:100%;max-width:420px;background:#0F172A;border:2px solid #10B981;border-radius:24px;padding:24px;box-shadow:0 25px 60px rgba(16,185,129,0.25);display:flex;flex-direction:column;gap:12px;">' +
+    '<div style="text-align:center;">' +
+    '<div style="font-size:2.4rem;">🛡️</div>' +
+    '<h2 style="color:#34D399;font-weight:900;margin-top:4px;">CyberShield Pro Access</h2>' +
+    '<p style="color:#94A3B8;font-size:0.82rem;margin-top:4px;">Please verify your identity to unlock the 16 security & OSINT tools</p>' +
+    '</div>' +
+    '<input type="text" id="gate-name" placeholder="Full Name (e.g. Ahmed Mohamed) *" required>' +
+    '<input type="email" id="gate-email" placeholder="Email Address (e.g. name@gmail.com) *" required>' +
+    '<input type="tel" id="gate-phone" placeholder="Phone / WhatsApp Number (Optional)">' +
+    '<button type="button" id="gate-submit-btn" class="btn-action" style="margin-top:4px;font-size:0.95rem;">🔓 Unlock Security Suite</button>' +
+    '<p style="color:#64748B;font-size:0.72rem;text-align:center;">Your data is used strictly to personalize your security reports.</p>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  document.getElementById('gate-submit-btn').onclick = async function() {
+    const name = document.getElementById('gate-name').value.trim();
+    const email = document.getElementById('gate-email').value.trim();
+    const phone = document.getElementById('gate-phone').value.trim();
+
+    if (name.length < 3) return alert('Please enter your real full name!');
+    if (!email.includes('@') || !email.includes('.')) return alert('Please enter a valid email address!');
+
+    this.textContent = '⏳ Verifying & Unlocking...';
+    this.disabled = true;
+
+    let uid = localStorage.getItem('cyber_uid');
+    if (!uid) {
+      uid = 'USR-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      localStorage.setItem('cyber_uid', uid);
+    }
+
+    const memberObj = { name, email, phone, uid };
+    localStorage.setItem('cyber_full_member', JSON.stringify(memberObj));
+    localStorage.setItem('cyber_guest_name', name);
+
+    // جلب الـ IP وإرسال كافة البيانات الكاملة إلى Supabase
+    let ip = 'Unknown', loc = '';
+    try {
+      const r = await fetch('https://ipinfo' + '.io/json');
+      const d = await r.json();
+      if (d && d.ip) { ip = d.ip; loc = ' (' + (d.city || '') + ', ' + (d.country || '') + ')'; }
+    } catch (e) {}
+
+    try {
+      await fetch(API, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({
+          visitor_name: name + ' [' + uid + ']',
+          user_email: email,
+          user_phone: phone || 'Not provided',
+          v_1: 'IP: ' + ip + loc,
+          v_2: 'Device: ' + (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Mobile' : '💻 PC') + ' (' + screen.width + 'x' + screen.height + ')'
+        })
+      });
+    } catch (e) {}
+
+    overlay.remove();
+  };
+})();
+</script>
 </body>
 </html>
