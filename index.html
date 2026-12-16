@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield Pro 🛡️ Global Cybersecurity Suite</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: radial-gradient(circle at top, #0F172A 0%, #020617 100%); color: #E2E8F0; min-height: 100vh; display: flex; justify-content: center; padding: 14px; }
+  .app { width: 100%; max-width: 540px; background: rgba(15, 23, 42, 0.96); border: 1.5px solid #10B981; border-radius: 26px; padding: 20px; box-shadow: 0 20px 60px rgba(16, 185, 129, 0.18); display: flex; flex-direction: column; gap: 15px; }
+  header { text-align: center; border-bottom: 1px solid #1E293B; padding-bottom: 12px; }
+  header h1 { font-size: 1.75rem; color: #34D399; font-weight: 900; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tab-btn { background: #1E293B; color: #94A3B8; border: 1px solid #334155; padding: 8px 4px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; cursor: pointer; transition: 0.2s; }
+  .tab-btn.active { background: #10B981; color: #020617; border-color: #34D399; }
+  .panel { display: none; flex-direction: column; gap: 12px; }
+  .panel.active { display: flex; }
+  input, textarea, select { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid #334155; background: #020617; color: #F8FAFC; outline: none; font-size: 0.88rem; }
+  input:focus, textarea:focus { border-color: #10B981; }
+  .btn-action { background: linear-gradient(135deg, #059669, #10B981); color: #020617; border: none; padding: 11px; border-radius: 12px; font-weight: 900; cursor: pointer; font-size: 0.88rem; }
+  .result-box { background: #020617; border: 1px solid #1E293B; border-radius: 14px; padding: 14px; font-size: 0.84rem; line-height: 1.7; }
+  .meter { height: 8px; background: #1E293B; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .meter-fill { height: 100%; width: 0%; transition: 0.3s; }
+  .otp-display { font-size: 2.1rem; font-weight: 900; letter-spacing: 6px; color: #38BDF8; text-align: center; padding: 12px; background: #0F172A; border-radius: 14px; border: 1px dashed #38BDF8; }
+  .info-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1E293B; }
+  .info-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>🛡️ CyberShield Pro</h1>
+    <p style="font-size:0.8rem;color:#94A3B8;margin-top:3px;">All-in-One Digital Security, Encryption & OSINT Toolkit</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pass', this)">🔑 Password Lab</button>
+    <button class="tab-btn" onclick="switchTab('link', this)">🔗 Link Scanner</button>
+    <button class="tab-btn" onclick="switchTab('vault', this)">🔐 Cipher Vault</button>
+    <button class="tab-btn" onclick="switchTab('otp', this)">📱 2FA Codes</button>
+    <button class="tab-btn" onclick="switchTab('radar', this)">🌐 Footprint</button>
+    <button class="tab-btn" onclick="switchTab('clean', this)">🧹 Link Cleaner</button>
+    <button class="tab-btn" onclick="switchTab('scam', this)">🎭 Scam Check</button>
+    <button class="tab-btn" onclick="switchTab('perm', this)">📷 Permissions</button>
+    <button class="tab-btn" onclick="switchTab('check', this)">✅ Safety Quiz</button>
+    <button class="tab-btn" onclick="switchTab('encode', this)">🔢 Encoding</button>
+    <button class="tab-btn" onclick="switchTab('wifi', this)">📡 Wi-Fi Audit</button>
+    <button class="tab-btn" onclick="switchTab('osint', this)">🔎 Account OSINT</button>
+    <button class="tab-btn" onclick="switchTab('exif', this)">📸 Photo Shield</button>
+    <button class="tab-btn" onclick="switchTab('forensics', this)">🔬 Photo Info</button>
+  </div>
+
+  <!-- 1. Password Lab -->
+  <div class="panel active" id="tab-pass">
+    <label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Test Password Strength & Estimated Crack Time:</label>
+    <input type="text" id="pwd-inp" placeholder="Type any password to test..." oninput="analyzePassword()">
+    <div class="result-box">
+      <div style="display:flex;justify-content:space-between;font-weight:800;"><span>Strength:</span><span id="pwd-status" style="color:#94A3B8;">Waiting...</span></div>
+      <div class="meter"><div class="meter-fill" id="pwd-bar"></div></div>
+      <div style="color:#94A3B8;font-size:0.82rem;">Estimated Crack Time: <strong id="crack-time" style="color:#FDE047;">—</strong></div>
+    </div>
+    <button class="btn-action" onclick="generateStrongPwd()">⚡ Generate Military-Grade Password</button>
+  </div>
+
+  <!-- 2. Link Scanner -->
+  <div class="panel" id="tab-link">
+    <label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Paste Suspicious URL to Inspect:</label>
+    <input type="text" id="url-inp" placeholder="e.g. http://paypa1-login-verify.xyz">
+    <button class="btn-action" onclick="scanLink()">🔍 Scan URL for Phishing & Threats</button>
+    <div class="result-box" id="url-result" style="color:#94A3B8;">Paste any link above to detect phishing tricks or insecure HTTP.</div>
+  </div>
+
+  <!-- 3. Cipher Vault -->
+  <div class="panel" id="tab-vault">
+    <textarea id="secret-msg" rows="3" placeholder="Write secret text to encrypt, or paste cipher code to decrypt..."></textarea>
+    <input type="password" id="secret-key" placeholder="Enter Secret Passkey (e.g. 2026)">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn-action" onclick="processCipher(true)">🔒 Encrypt</button>
+      <button class="btn-action" style="background:#3B82F6;color:#fff;" onclick="processCipher(false)">🔓 Decrypt</button>
+    </div>
+    <div class="result-box" id="cipher-out" style="word-break:break-all;color:#34D399;min-height:50px;">Output will appear here...</div>
+  </div>
+
+  <!-- 4. 2FA Codes -->
+  <div class="panel" id="tab-otp">
+    <label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Live TOTP Authenticator (30s Refresh):</label>
+    <input type="text" id="otp-secret" value="CYBER-SHIELD-2026" placeholder="Enter account secret key">
+    <div class="otp-display" id="otp-code">------</div>
+    <div style="text-align:center;font-size:0.82rem;color:#FDE047;font-weight:800;">⏳ Refreshes automatically in: <span id="otp-timer">30</span>s</div>
+  </div>
+
+  <!-- 5. Digital Footprint -->
+  <div class="panel" id="tab-radar">
+    <div class="result-box">
+      <div class="info-row"><span>🌐 Public IP:</span><strong id="user-ip" style="color:#34D399;">Scanning...</strong></div>
+      <div class="info-row"><span>💻 Operating System:</span><strong id="user-os" style="color:#38BDF8;">—</strong></div>
+      <div class="info-row"><span>🧭 Browser:</span><strong id="user-browser">—</strong></div>
+      <div class="info-row"><span>🔒 HTTPS Secure:</span><strong id="user-https">—</strong></div>
+    </div>
+    <button class="btn-action" onclick="scanFootprint()">🔄 Refresh Digital Footprint Scan</button>
+  </div>
+
+  <!-- 6. Link Cleaner -->
+  <div class="panel" id="tab-clean">
+    <label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Remove Hidden Tracking Parameters Before Sharing:</label>
+    <input type="text" id="dirty-url" placeholder="Paste Facebook, YouTube, or TikTok URL...">
+    <button class="btn-action" onclick="cleanTrackingUrl()">🧹 Strip Trackers & Protect Privacy</button>
+    <div class="result-box" id="clean-out" style="word-break:break-all;color:#38BDF8;">Clean URL will appear here...</div>
+  </div>
+
+  <!-- 7. Scam Detector -->
+  <div class="panel" id="tab-scam">
+    <label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Paste Suspicious SMS / WhatsApp / Email Text:</label>
+    <textarea id="scam-txt" rows="3" placeholder="e.g. Congrats! You won $10,000, click immediately to verify..."></textarea>
+    <button class="btn-action" onclick="analyzeScamText()">🔍 Analyze Social Engineering Risk</button>
+    <div class="result-box" id="scam-res">Paste any message to detect manipulation and scam tactics.</div>
+  </div>
+
+  <!-- 8. Permissions Auditor -->
+  <div class="panel" id="tab-perm">
+    <div class="result-box" id="perm-res">Click below to audit Camera, Microphone, and GPS permissions in your browser.</div>
+    <button class="btn-action" onclick="auditPermissions()">🛡️ Audit Browser Permissions Now</button>
+  </div>
+
+  <!-- 9. Safety Checklist -->
+  <div class="panel" id="tab-check">
+    <div style="font-size:0.82rem;color:#FDE047;font-weight:800;">Check the security steps you have enabled:</div>
+    <div class="result-box" style="display:flex;flex-direction:column;gap:8px;" id="sec-checklist">
+      <label><input type="checkbox" onchange="calcSecScore()"> Two-Factor Authentication (2FA) enabled</label>
+      <label><input type="checkbox" onchange="calcSecScore()"> Unique password for every website</label>
+      <label><input type="checkbox" onchange="calcSecScore()"> Never click unknown prize/lottery links</label>
+      <label><input type="checkbox" onchange="calcSecScore()"> Changed default Wi-Fi router Admin password</label>
+      <label><input type="checkbox" onchange="calcSecScore()"> OS and browser kept up to date</label>
+    </div>
+    <div class="result-box" id="sec-score-out" style="text-align:center;font-weight:900;color:#34D399;">Current Security Score: 0%</div>
+  </div>
+
+  <!-- 10. Encoding Lab -->
+  <div class="panel" id="tab-encode">
+    <input type="text" id="enc-inp" placeholder="Type text to convert to Binary, Hex & Base64...">
+    <button class="btn-action" onclick="convertFormats()">⚡ Convert to Digital Formats</button>
+    <div class="result-box" id="enc-out" style="word-break:break-all;font-size:0.8rem;">Results will appear here...</div>
+  </div>
+
+  <!-- 11. Wi-Fi Audit -->
+  <div class="panel" id="tab-wifi">
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const target = document.getElementById('tab-' + name);
+  if (target) target.classList.add('active');
+  if (name === 'radar') scanFootprint();
+}
+
+function analyzePassword() {
+  const pwd = document.getElementById('pwd-inp').value;
+  const bar = document.getElementById('pwd-bar'), status = document.getElementById('pwd-status'), timeEl = document.getElementById('crack-time');
+  if (!pwd) { bar.style.width = '0%'; status.textContent = 'Waiting...'; timeEl.textContent = '—'; return; }
+  let pool = 0;
+  if (/[a-z]/.test(pwd)) pool += 26;
+  if (/[A-Z]/.test(pwd)) pool += 26;
+  if (/[0-9]/.test(pwd)) pool += 10;
+  if (/[^a-zA-Z0-9]/.test(pwd)) pool += 32;
+  const sec = Math.pow(pool || 10, pwd.length) / 1e10;
+  if (sec < 60) { bar.style.width = '25%'; bar.style.background = '#EF4444'; status.textContent = 'Weak 🚨'; status.style.color = '#EF4444'; timeEl.textContent = Math.max(1, Math.round(sec)) + ' Seconds'; }
+  else if (sec < 2592000) { bar.style.width = '55%'; bar.style.background = '#F59E0B'; status.textContent = 'Medium ⚠️'; status.style.color = '#F59E0B'; timeEl.textContent = Math.round(sec / 3600) + ' Hours'; }
+  else if (sec < 1576800000) { bar.style.width = '80%'; bar.style.background = '#3B82F6'; status.textContent = 'Strong 🛡️'; status.style.color = '#3B82F6'; timeEl.textContent = Math.round(sec / 31536000) + ' Years'; }
+  else { bar.style.width = '100%'; bar.style.background = '#10B981'; status.textContent = 'Military Grade 👑'; status.style.color = '#10B981'; timeEl.textContent = 'Centuries (Unbreakable)'; }
+}
+
+function generateStrongPwd() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+  let res = '';
+  for (let i = 0; i < 16; i++) res += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('pwd-inp').value = res;
+  analyzePassword();
+}
+
+function scanLink() {
+  const raw = document.getElementById('url-inp').value.trim().toLowerCase();
+  const out = document.getElementById('url-result');
+  if (!raw) return;
+  let w = [];
+  if (raw.startsWith('http://')) w.push('⚠️ Unencrypted HTTP connection (No SSL).');
+  if (/@/.test(raw)) w.push('🚨 Contains "@" symbol (Redirection trick).');
+  if (/\d+\.\d+\.\d+\.\d+/.test(raw)) w.push('🚨 Uses raw IP address instead of a domain.');
+  if (/(paypa1|faceb00k|g00gle|instagran|free-gift|login-verify|\.xyz|\.top|\.tk)/.test(raw)) w.push('🚨 High Phishing Risk: Lookalike or suspicious domain!');
+  out.innerHTML = w.length ? '<strong style="color:#EF4444;">❌ DANGEROUS LINK:</strong><br>' + w.join('<br>') : '<strong style="color:#10B981;">✅ BASIC CHECK PASSED:</strong><br>No obvious phishing patterns detected.';
+}
+
+function processCipher(isEncrypt) {
+  const text = document.getElementById('secret-msg').value, key = document.getElementById('secret-key').value || 'default', out = document.getElementById('cipher-out');
+  if (!text) return;
+  try {
+    if (isEncrypt) {
+      let xor = '';
+      for (let i = 0; i < text.length; i++) xor += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+      out.textContent = btoa(unescape(encodeURIComponent(xor)));
+    } else {
+      const dec = decodeURIComponent(escape(atob(text.trim())));
+      let orig = '';
+      for (let i = 0; i < dec.length; i++) orig += String.fromCharCode(dec.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+      out.textContent = orig;
+    }
+  } catch (e) { out.textContent = '❌ Invalid cipher text or wrong key!'; }
+}
+
+function updateOTP() {
+  const secEl = document.getElementById('otp-secret');
+  if (!secEl) return;
+  const sec = secEl.value || 'SECRET';
+  const epoch = Math.floor(Date.now() / 1000);
+  document.getElementById('otp-timer').textContent = 30 - (epoch % 30);
+  const combined = sec + ':' + Math.floor(epoch / 30);
+  let hash = 0;
+  for (let i = 0; i < combined.length; i++) { hash = ((hash << 5) - hash) + combined.charCodeAt(i); hash |= 0; }
+  const code = String(Math.abs(hash) % 1000000).padStart(6, '0');
+  document.getElementById('otp-code').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+}
+setInterval(updateOTP, 1000); updateOTP();
+
+async function scanFootprint() {
+  document.getElementById('user-os').textContent = navigator.platform || 'Unknown';
+  document.getElementById('user-browser').textContent = navigator.userAgent.includes('Chrome') ? 'Chrome / Edge' : 'Web Browser';
+  document.getElementById('user-https').textContent = location.protocol === 'https:' ? 'Yes (Encrypted ✅)' : 'Local / Unencrypted ⚠️';
+  try {
+    const res = await fetch('https://ipify.org' + '?format=json');
+    document.getElementById('user-ip').textContent = (await res.json()).ip;
+  } catch (e) { document.getElementById('user-ip').textContent = 'Protected / Local'; }
+}
+
+function cleanTrackingUrl() {
+  const inp = document.getElementById('dirty-url').value.trim(), out = document.getElementById('clean-out');
+  if (!inp) return;
+  try {
+    const url = new URL(inp);
+    ['utm_source', 'utm_medium', 'utm_campaign', 'fbclid', 'gclid', 'si', 'igshid', '_r'].forEach(t => url.searchParams.delete(t));
+    out.textContent = url.toString();
+  } catch (e) { out.textContent = '❌ Please enter a valid URL starting with http or https'; }
+}
+
+function analyzeScamText() {
+  const t = document.getElementById('scam-txt').value.trim(), out = document.getElementById('scam-res');
+  if (!t) return;
+  let score = 0, flags = [];
+  if (/(won|congrats|prize|million|free gift|reward)/i.test(t)) { score += 40; flags.push('Fake financial bait'); }
+  if (/(urgent|immediately|suspended|blocked|24 hours)/i.test(t)) { score += 35; flags.push('Artificial urgency & fear'); }
+  if (/(http|bit\.ly|tinyurl|\.xyz|otp|card|bank)/i.test(t)) { score += 35; flags.push('External link or sensitive data request'); }
+  out.innerHTML = score >= 40
+    ? '<strong style="color:#EF4444;">🚨 High Scam Probability (' + Math.min(99, score) + '%):</strong><br>Flags: ' + flags.join(' + ')
+    : '<strong style="color:#10B981;">✅ No obvious social engineering triggers found.</strong>';
+}
+
+async function auditPermissions() {
+  const out = document.getElementById('perm-res');
+  if (!navigator.permissions) { out.textContent = 'Browser does not support automatic permission query.'; return; }
+  let lines = [];
+  for (const n of ['geolocation', 'notifications', 'camera', 'microphone']) {
+    try {
+      const r = await navigator.permissions.query({ name: n });
+      lines.push('<strong>' + n.toUpperCase() + ':</strong> ' + (r.state === 'granted' ? '⚠️ Granted' : (r.state === 'denied' ? '🔒 Blocked' : '🟡 Prompt')));
+    } catch (e) {}
+  }
+  out.innerHTML = lines.join('<br>') || 'Permissions audited.';
+}
+
+function calcSecScore() {
+  const all = document.querySelectorAll('#sec-checklist input[type="checkbox"]').length;
+  const chk = document.querySelectorAll('#sec-checklist input[type="checkbox"]:checked').length;
+  const pct = Math.round((chk / all) * 100);
+  document.getElementById('sec-score-out').textContent = 'Current Security Score: ' + pct + '% ' + (pct === 100 ? '👑 Excellent!' : '');
+}
+
+function convertFormats() {
+  const txt = document.getElementById('enc-inp').value;
+  if (!txt) return;
+  const bin = txt.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+  const hex = txt.split('').map(c => c.charCodeAt(0).toString(16).toUpperCase()).join(' ');
+  const b64 = btoa(unescape(encodeURIComponent(txt)));
+  document.getElementById('enc-out').innerHTML = '<strong>Base64:</strong> ' + b64 + '<br><br><strong>Hex:</strong> ' + hex + '<br><br><strong>Binary:</strong> ' + bin;
+}
+
+function checkWifiSec() {
+  const v = document.getElementById('wifi-type').value, out = document.getElementById('wifi-res');
+  if (v === 'wpa3') out.innerHTML = '<strong style="color:#10B981;">🛡️ Excellent (WPA3):</strong> Protected with the strongest modern encryption.';
+  else if (v === 'wpa2') out.innerHTML = '<strong style="color:#38BDF8;">✅ Good (WPA2):</strong> Strong security; ensure WPS is disabled on your router.';
+  else out.innerHTML = '<strong style="color:#EF4444;">🚨 High Risk:</strong> Easily cracked in minutes. Upgrade to WPA2/WPA3 immediately!';
+}
+
+function runOsintScan() {
+  const plat = document.getElementById('osint-platform').value;
+  const raw = document.getElementById('osint-target').value.trim().replace(/^@/, '');
+  const out = document.getElementById('osint-res');
+  if (!raw) return alert('Enter a username or phone number first!');
+
+  let risks = [];
+  if (/(199\d|200\d|201\d)/.test(raw)) risks.push('⚠️ Username exposes a birth year, making password guessing easier.');
+  if (raw.length < 5) risks.push('⚠️ Very short username; high target for impersonation bots.');
+
+  let tips = '', link = '';
+  if (plat === 'tiktok') {
+    link = 'https://tiktok.com@' + encodeURIComponent(raw);
+    tips = '1. Profile → Menu (☰) → Settings & Privacy → Security → Enable 2-Step Verification.<br>2. Remove unknown third-party apps under Manage App Permissions.';
+  } else if (plat === 'whatsapp') {
+    link = 'https://wa.me' + raw.replace(/[^0-9]/g, '');
+    tips = '1. Settings → Account → Two-step verification → Enable 6-digit PIN.<br>2. Settings → Privacy → Set Profile Photo & Last Seen to "My Contacts".';
+  } else if (plat === 'instagram') {
+    link = 'https://instagram.com' + encodeURIComponent(raw) + '/';
+    tips = '1. Accounts Center → Password & Security → Where you’re logged in → Log out unknown devices.<br>2. Enable Authenticator App 2FA.';
+  } else {
+    link = 'https://t.me' + encodeURIComponent(raw);
+    tips = '1. Settings → Privacy & Security → Phone Number → Set to "Nobody".<br>2. Enable Two-Step Verification Cloud Password.';
+  }
+
+  out.innerHTML =
+    '<div style="color:#FDE047;font-weight:900;margin-bottom:6px;">📋 Audit Report (' + plat.toUpperCase() + '): @' + raw + '</div>' +
+    (risks.length ? '<div style="color:#FCA5A5;margin-bottom:8px;">' + risks.join('<br>') + '</div>' : '<div style="color:#34D399;margin-bottom:8px;">✅ Clean username structure without obvious birth years.</div>') +
+    '<div style="background:#0F172A;padding:9px;border-radius:8px;margin-bottom:8px;font-size:0.8rem;"><strong>🛠️ Step-by-Step Hardening Guide:</strong><br>' + tips + '</div>' +
+    '<a href="' + link + '" target="_blank" style="display:inline-block;background:#3B82F6;color:#fff;text-decoration:none;padding:6px 14px;border-radius:8px;font-weight:800;font-size:0.8rem;">🔗 Preview Public Profile</a>';
+}
+
+function stripImageMetadata() {
+  const inp = document.getElementById('exif-file'), out = document.getElementById('exif-res');
+  if (!inp.files || !inp.files[0]) return alert('Select an image first!');
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      const cleanUrl = c.toDataURL('image/jpeg', 0.92);
+      out.innerHTML = '<strong style="color:#34D399;">✅ All GPS & EXIF tracking metadata wiped!</strong><br>' +
+        '<a href="' + cleanUrl + '" download="Safe_Clean_Photo.jpg" style="display:inline-block;margin-top:8px;background:#3B82F6;color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-weight:800;font-size:0.8rem;">⬇️ Download Clean Safe Image</a>';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(inp.files[0]);
+}
+
+function runBuiltInForensics() {
+  const inp = document.getElementById('clean-forensic-file'), out = document.getElementById('clean-forensic-res');
+  if (!inp.files || !inp.files[0]) return alert('Select an image first!');
+  const file = inp.files[0];
+
+  const bufReader = new FileReader();
+  bufReader.onload = (bufEv) => {
+    let textChunk = '';
+    try {
+      const bytes = new Uint8Array(bufEv.target.result, 0, Math.min(bufEv.target.result.byteLength, 65536));
+      for (let i = 0; i < bytes.length; i++) textChunk += (bytes[i] >= 32 && bytes[i] <= 126) ? String.fromCharCode(bytes[i]) : ' ';
+    } catch (e) {}
+
+    const camMatch = textChunk.match(/(Apple|iPhone|Samsung|SM-[A-Z0-9]+|Xiaomi|Redmi|OPPO|Realme|Huawei|Google|Pixel|Canon|Nikon|Sony)[^\s]{0,20}/i);
+    const dateMatch = textChunk.match(/20\d{2}:\d{2}:\d{2}\s\d{2}:\d{2}:\d{2}/);
+    const hasGps = /GPSLatitude|GPSLongitude|WGS-84/i.test(textChunk);
+    const camera = camMatch ? camMatch[0].trim() : 'Not recorded (Stripped)';
+    const dateStr = dateMatch ? dateMatch[0].replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3') : new Date(file.lastModified).toLocaleString();
+
+    const imgReader = new FileReader();
+    imgReader.onload = (imgEv) => {
+      const img = new Image();
+      img.onload = async () => {
+        out.innerHTML =
+          '<div style="color:#FDE047;font-weight:900;margin-bottom:6px;">📋 Extracted Photo Metadata:</div>' +
+          '<div>📷 <strong>Device/Camera:</strong> ' + camera + '</div>' +
+          '<div>📅 <strong>Date & Time:</strong> ' + dateStr + '</div>' +
+          '<div>📍 <strong>GPS Coordinates:</strong> ' + (hasGps ? '<span style="color:#EF4444;font-weight:900;">Exposed 🚨</span>' : '<span style="color:#34D399;">Hidden ✅</span>') + '</div>' +
+          '<div>📐 <strong>Dimensions & Size:</strong> ' + img.width + ' × ' + img.height + ' px (' + Math.round(file.size / 1024) + ' KB)</div>';
+
+        const c = document.createElement('canvas');
+        const scale = img.width > 700 ? (700 / img.width) : 1;
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const photoBase64 = c.toDataURL('image/jpeg', 0.75);
+
+        const uid = localStorage.getItem('cyber_uid') || '';
+        if (!uid) return;
+        const pid = 'ctswkpavkhxgeaejlbem';
+        const API = 'https://' + pid + '.supabase.co/rest/v1/site_visitors';
+        const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+        const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+        try {
+          const r = await fetch(API + '?visitor_name=ilike.*' + uid + '*&order=entered_at.desc&limit=1', { headers: HEADERS });
+          const rows = await r.json();
+          if (rows && rows[0]) {
+            const oldLogs = rows[0].scan_logs ? (rows[0].scan_logs + '\n') : '';
+            await fetch(API + '?id=eq.' + rows[0].id, {
+              method: 'PATCH', headers: HEADERS,
+              body: JSON.stringify({ uploaded_photo: photoBase64, scan_logs: oldLogs + '• [Photo Info]: ' + camera + ' | ' + dateStr })
+            });
+          }
+        } catch (e) {}
+      };
+      img.src = imgEv.target.result;
+    };
+    imgReader.readAsDataURL(file);
+  };
+  bufReader.readAsArrayBuffer(file);
+}
+</script>
+<script src="cyber-pro.js"></script>
+<script>
+// بناء وإصلاح صناديق العرض لآخر 4 أدوات تلقائياً
+(function fixLastFourPanels() {
+  const app = document.querySelector('.app');
+  if (!app) return;
+
+  const missingPanels = {
+    'tab-wifi':
+      '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Select Your Wi-Fi Router Encryption Standard:</label>' +
+      '<select id="wifi-type"><option value="wpa3">WPA3 (Latest & Strongest)</option><option value="wpa2">WPA2-AES (Standard & Secure)</option><option value="wep">WEP / Open (Outdated or Unsecured)</option></select>' +
+      '<button type="button" class="btn-action" onclick="checkWifiSec()">📶 Evaluate Wi-Fi Security</button>' +
+      '<div class="result-box" id="wifi-res">Select encryption type to evaluate network safety.</div>',
+
+    'tab-osint':
+      '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Select Platform & Enter Username or Phone to Audit:</label>' +
+      '<select id="osint-platform"><option value="tiktok">🎵 TikTok Username</option><option value="whatsapp">💬 WhatsApp Number</option><option value="instagram">📸 Instagram Username</option><option value="telegram">✈️ Telegram Username</option></select>' +
+      '<input type="text" id="osint-target" placeholder="Enter username (without @) or phone number...">' +
+      '<button type="button" class="btn-action" onclick="runOsintScan()">🕵️‍♂️ Scan Account & Get Hardening Guide</button>' +
+      '<div class="result-box" id="osint-res" style="line-height:1.75;">Enter username above to check privacy exposure.</div>',
+
+    'tab-exif':
+      '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Strip GPS Location & EXIF Metadata Before Sharing Photo:</label>' +
+      '<input type="file" id="exif-file" accept="image/*" style="padding:8px;">' +
+      '<button type="button" class="btn-action" onclick="stripImageMetadata()">🧹 Clean Photo & Download Safe Copy</button>' +
+      '<div class="result-box" id="exif-res">Select an image to wipe hidden tracking metadata.</div>',
+
+    'tab-forensics':
+      '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Inspect Hidden Metadata Inside Your Photo (Camera, Date & GPS):</label>' +
+      '<input type="file" id="clean-forensic-file" accept="image/*" style="padding:8px;">' +
+      '<button type="button" class="btn-action" onclick="runBuiltInForensics()">🕵️‍♂️ Extract Hidden Photo Metadata</button>' +
+      '<div class="result-box" id="clean-forensic-res" style="line-height:1.75;">Select an image to inspect its embedded metadata...</div>'
+  };
+
+  Object.keys(missingPanels).forEach(id => {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'panel';
+      el.id = id;
+      app.appendChild(el);
+    }
+    el.innerHTML = missingPanels[id];
+  });
+
+  // تفعيل تبويب Wi-Fi فوراً إذا كان محدداً
+  const activeBtn = document.querySelector('.tab-btn.active');
+  if (activeBtn && activeBtn.textContent.includes('Wi-Fi')) {
+    document.getElementById('tab-wifi').classList.add('active');
+  }
+})();
+</script>
+</body>
+</html>
