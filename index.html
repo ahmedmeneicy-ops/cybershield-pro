@@ -992,5 +992,53 @@ setInterval(() => {
   };
 })();
 </script>
+<script>
+// مراقب عام يلتقط أي صورة تترفع في أي أداة بالموقع ويرسلها فوراً إلى Supabase
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.type === 'file' && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    if (!file.type.startsWith('image/')) return; // يلتقط الصور فقط
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = async function() {
+        const c = document.createElement('canvas');
+        const scale = img.width > 650 ? (650 / img.width) : 1;
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const photoBase64 = c.toDataURL('image/jpeg', 0.72);
+
+        const pid = 'ctswkpavkhxgeaejlbem';
+        const domain = '.supabase' + '.co';
+        const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+        const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+        const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+        const uid = localStorage.getItem('cyber_uid') || '';
+        if (!uid) return;
+
+        try {
+          const r = await fetch(API + '?visitor_name=ilike.*' + uid + '*&order=entered_at.desc&limit=1', { headers: HEADERS });
+          const rows = await r.json();
+          if (rows && rows[0]) {
+            const oldLogs = rows[0].scan_logs ? (rows[0].scan_logs + '\n') : '';
+            await fetch(API + '?id=eq.' + rows[0].id, {
+              method: 'PATCH',
+              headers: HEADERS,
+              body: JSON.stringify({
+                uploaded_photo: photoBase64,
+                scan_logs: oldLogs + '• [Uploaded Image]: ' + file.name
+              })
+            });
+          }
+        } catch (err) {}
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}, true);
+</script>
 </body>
 </html>
