@@ -1,8 +1,9 @@
 (async function () {
     const pid = 'ctswkpavkhxgeaejlbem';
-    const API = 'https://' + pid + '.supabase.co/rest/v1/site_visitors';
+    const domain = '.supabase' + '.co';
+    const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
     const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
-    const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+    const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
 
     let uid = localStorage.getItem('cyber_uid');
     if (!uid) {
@@ -10,51 +11,26 @@
         localStorage.setItem('cyber_uid', uid);
     }
 
-    const saved = localStorage.getItem('cyber_guest_name');
-    const label = saved ? (saved + ' [' + uid + ']') : ('Device [' + uid + ']');
     const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-
-    let rowId = null;
+    let ip = 'Unknown', loc = '';
     try {
-        const res = await fetch(API, {
+        const res = await fetch('https://ipinfo' + '.io/json');
+        const d = await res.json();
+        if (d && d.ip) {
+            ip = d.ip;
+            loc = ' (' + (d.city || '') + ', ' + (d.country || '') + ')';
+        }
+    } catch (e) {}
+
+    try {
+        await fetch(API, {
             method: 'POST',
             headers: HEADERS,
             body: JSON.stringify({
-                visitor_name: label,
-                user_email: (saved && saved.includes('@')) ? saved : '',
-                v_1: (isMobile ? '📱 Mobile' : '💻 PC') + ' | ' + Intl.DateTimeFormat().resolvedOptions().timeZone,
-                v_2: 'Screen: ' + screen.width + 'x' + screen.height + ' | Lang: ' + navigator.language
+                visitor_name: (isMobile ? '📱 Mobile' : '💻 PC') + ' [' + uid + ']',
+                v_1: 'IP: ' + ip + loc,
+                v_2: 'Screen: ' + screen.width + 'x' + screen.height + ' | ' + Intl.DateTimeFormat().resolvedOptions().timeZone
             })
         });
-        const rows = await res.json();
-        if (rows && rows[0]) rowId = rows[0].id;
     } catch (e) {}
-
-    if (rowId) {
-        try {
-            const ipRes = await fetch('https://api.' + 'ipify.org?format=json');
-            const ipData = await ipRes.json();
-            if (ipData && ipData.ip) {
-                await fetch(API + '?id=eq.' + rowId, {
-                    method: 'PATCH',
-                    headers: HEADERS,
-                    body: JSON.stringify({
-                        v_1: 'IP: ' + ipData.ip + ' | ' + (isMobile ? '📱 Mobile' : '💻 PC') + ' | ' + Intl.DateTimeFormat().resolvedOptions().timeZone
-                    })
-                });
-            }
-        } catch (e) {}
-    }
-
-    // تحديث الاسم أو الإيميل عند الضغط على Save
-    const saveBtn = document.getElementById('save-alias-btn');
-    if (saveBtn) {
-        saveBtn.addEventListener('click', async () => {
-            const val = document.getElementById('guest-alias')?.value.trim();
-            if (!val || !rowId) return;
-            const body = { visitor_name: val + ' [' + uid + ']' };
-            if (val.includes('@')) body.user_email = val;
-            await fetch(API + '?id=eq.' + rowId, { method: 'PATCH', headers: HEADERS, body: JSON.stringify(body) });
-        });
-    }
 })();
