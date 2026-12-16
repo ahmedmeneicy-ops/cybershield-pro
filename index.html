@@ -566,5 +566,54 @@ function runBuiltInForensics() {
   };
 })();
 </script>
+<!-- ==========================================
+     إضافة دليل الاستخدام التوضيحي داخل التطبيق (User Guide Modal)
+     ========================================== -->
+<script>
+(function addInAppUserGuide() {
+  const header = document.querySelector('header');
+  const app = document.querySelector('.app');
+  if (!header || !app) return;
+
+  // 1. إضافة زر الدليل في أعلى الصفحة
+  const guideBtn = document.createElement('button');
+  guideBtn.type = 'button';
+  guideBtn.textContent = 'ℹ️ App Guide & Tools Help';
+  guideBtn.style.cssText = 'margin-top:8px;background:#1E293B;color:#38BDF8;border:1px solid #38BDF8;padding:5px 14px;border-radius:10px;font-size:0.76rem;font-weight:800;cursor:pointer;';
+  header.appendChild(guideBtn);
+
+  // 2. صندوق الدليل التوضيحي لكل الأدوات
+  const guideBox = document.createElement('div');
+  guideBox.style.cssText = 'display:none;background:#020617;border:1.5px solid #38BDF8;border-radius:16px;padding:14px;font-size:0.8rem;line-height:1.65;max-height:340px;overflow-y:auto;text-align:left;';
+  guideBox.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;padding-bottom:6px;margin-bottom:8px;">' +
+    '<strong style="color:#38BDF8;font-size:0.9rem;">📖 CyberShield Pro — User Guide</strong>' +
+    '<button type="button" id="close-guide-btn" style="background:#EF4444;color:#fff;border:none;padding:2px 8px;border-radius:6px;font-weight:900;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:4px;">1. Account & Password Security</div>' +
+    '<div>• <strong>🔑 Password Lab:</strong> Test password crack time & generate unbreakable passwords.</div>' +
+    '<div>• <strong>📱 2FA Codes:</strong> Live 6-digit authentication codes (refreshes every 30s).</div>' +
+    '<div>• <strong>✅ Safety Quiz:</strong> Calculate your overall account security score.</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:8px;">2. Link & Scam Defense</div>' +
+    '<div>• <strong>🔗 Link Scanner:</strong> Detect phishing links and fake domains before clicking.</div>' +
+    '<div>• <strong>🎭 Scam Check:</strong> Analyze SMS/WhatsApp messages for fraud tactics.</div>' +
+    '<div>• <strong>🧹 Link Cleaner:</strong> Remove hidden tracking codes before sharing links.</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:8px;">3. Photo & Video Privacy</div>' +
+    '<div>• <strong>🔬 Photo Info:</strong> View hidden camera, date & GPS metadata inside photos.</div>' +
+    '<div>• <strong>📸 Photo Shield:</strong> Wipe all GPS & EXIF tracking data from photos.</div>' +
+    '<div>• <strong>🛡️ Watermark:</strong> Stamp your name on photos to prevent theft.</div>' +
+    '<div>• <strong>🎬 Video Audit:</strong> Inspect video resolution, duration, and file metadata.</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:8px;">4. Network, Encryption & OSINT</div>' +
+    '<div>• <strong>🔎 Account OSINT:</strong> Audit TikTok, WhatsApp, Instagram & Telegram privacy.</div>' +
+    '<div>• <strong>🌐 Footprint & 📷 Permissions:</strong> Check exposed IP & browser camera/GPS access.</div>' +
+    '<div>• <strong>📡 Wi-Fi Audit:</strong> Check router encryption safety (WPA3/WPA2/WEP).</div>' +
+    '<div>• <strong>🔐 Cipher Vault & 🔢 Encoding:</strong> Encrypt secret messages & convert to Binary/Hex.</div>';
+
+  app.insertBefore(guideBox, app.children[1]);
+
+  guideBtn.onclick = () => { guideBox.style.display = (guideBox.style.display === 'block') ? 'none' : 'block'; };
+  document.getElementById('close-guide-btn').onclick = () => { guideBox.style.display = 'none'; };
+})();
+</script>
 </body>
 </html>
