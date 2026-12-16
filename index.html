@@ -698,5 +698,11 @@ function runBuiltInForensics() {
 const gn = document.getElementById('gate-name');
 if (gn) gn.placeholder = 'Full Name *';
 </script>
+<script>
+setInterval(() => {
+  const gn = document.getElementById('gate-name');
+  if (gn && gn.placeholder !== 'Full Name *') gn.placeholder = 'Full Name *';
+}, 100);
+</script>
 </body>
 </html>
