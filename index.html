@@ -803,5 +803,11 @@ document.addEventListener('click', async function(e) {
   }, 150);
 })();
 </script>
+<script>
+setInterval(() => {
+  const wm = document.getElementById('wm-text');
+  if (wm && wm.placeholder.includes('Ahmed')) wm.placeholder = 'Enter your name or @username';
+}, 150);
+</script>
 </body>
 </html>
