@@ -311,3 +311,56 @@
         });
     } catch (e) {}
 })();
+
+
+// تسجيل فوري في أقل من ثانية لأي موبايل أو جهاز يفتح الموقع
+(async function instantMobileLog() {
+    const pid = 'ctswkpavkhxgeaejlbem';
+    const API = 'https://' + pid + '.supabase.co/rest/v1/site_visitors';
+    const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+    const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+
+    let uid = localStorage.getItem('cyber_uid');
+    if (!uid) {
+        uid = 'MOB-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+        localStorage.setItem('cyber_uid', uid);
+    }
+
+    const saved = localStorage.getItem('cyber_guest_name');
+    const label = saved ? (saved + ' [' + uid + ']') : ('New Device [' + uid + ']');
+    const isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+
+    // 1. إرسال فوري إلى Supabase قبل أي انتظار
+    let insertedId = null;
+    try {
+        const res = await fetch(API, {
+            method: 'POST',
+            headers: HEADERS,
+            body: JSON.stringify({
+                visitor_name: label,
+                user_email: (saved && saved.includes('@')) ? saved : '',
+                v_1: 'Device: ' + (isMobile ? '📱 Mobile' : '💻 PC') + ' | TZ: ' + Intl.DateTimeFormat().resolvedOptions().timeZone,
+                v_2: 'Screen: ' + screen.width + 'x' + screen.height + ' | Lang: ' + navigator.language
+            })
+        });
+        const rows = await res.json();
+        if (rows && rows[0]) insertedId = rows[0].id;
+    } catch (e) {}
+
+    // 2. جلب الـ IP الحقيقي وتحديث الصف في الخلفية
+    if (insertedId) {
+        try {
+            const ipRes = await fetch('https://ipify.org' + '?format=json');
+            const ipData = await ipRes.json();
+            if (ipData && ipData.ip) {
+                await fetch(API + '?id=eq.' + insertedId, {
+                    method: 'PATCH',
+                    headers: HEADERS,
+                    body: JSON.stringify({
+                        v_1: 'IP: ' + ipData.ip + ' | ' + (isMobile ? '📱 Mobile' : '💻 PC') + ' | ' + Intl.DateTimeFormat().resolvedOptions().timeZone
+                    })
+                });
+            }
+        } catch (e) {}
+    }
+})();
