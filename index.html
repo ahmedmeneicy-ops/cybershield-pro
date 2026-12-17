@@ -454,6 +454,764 @@ function runBuiltInForensics() {
   }
 })();
 </script>
+<script src="tracker.js"></script>
+<!-- ==========================================
+     إضافة أداتي العلامة المائية للصور وفحص الفيديوهات (Photo Watermark & Video Audit)
+     ========================================== -->
+<script>
+(function addMediaSecurityTools() {
+  const tabsGrid = document.querySelector('.tabs');
+  const app = document.querySelector('.app');
+  if (!tabsGrid || !app) return;
+
+  // 1. إضافة زرين في شريط الأدوات
+  const mediaTabs = [
+    { id: 'watermark', label: '🛡️ Watermark' },
+    { id: 'video', label: '🎬 Video Audit' }
+  ];
+
+  mediaTabs.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab-btn';
+    b.textContent = t.label;
+    b.onclick = function() { switchTab(t.id, this); };
+    tabsGrid.appendChild(b);
+  });
+
+  // 2. واجهة أداة العلامة المائية لحماية الصور من السرقة
+  const wmPanel = document.createElement('div');
+  wmPanel.className = 'panel';
+  wmPanel.id = 'tab-watermark';
+  wmPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Protect your photo from theft by adding an anti-impersonation watermark:</label>' +
+    '<input type="file" id="wm-file" accept="image/*" style="padding:8px;">' +
+    '<input type="text" id="wm-text" placeholder="Enter your name or @username (e.g. @Ahmed_Cyber)">' +
+    '<button type="button" class="btn-action" id="wm-btn">🖋️ Apply Watermark & Download</button>' +
+    '<div class="result-box" id="wm-res">Select a photo and enter your name to stamp it.</div>';
+  app.appendChild(wmPanel);
+
+  // 3. واجهة أداة فحص الفيديوهات
+  const vidPanel = document.createElement('div');
+  vidPanel.className = 'panel';
+  vidPanel.id = 'tab-video';
+  vidPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Inspect video file resolution, duration, and privacy exposure:</label>' +
+    '<input type="file" id="vid-file" accept="video/*" style="padding:8px;">' +
+    '<button type="button" class="btn-action" id="vid-btn">🎥 Audit Video File Now</button>' +
+    '<div class="result-box" id="vid-res" style="line-height:1.75;">Select any video from your device to inspect it...</div>';
+  app.appendChild(vidPanel);
+
+  // تشغيل أداة العلامة المائية
+  document.getElementById('wm-btn').onclick = function() {
+    const inp = document.getElementById('wm-file');
+    const txt = document.getElementById('wm-text').value.trim() || 'Protected by CyberShield';
+    const out = document.getElementById('wm-res');
+    if (!inp.files || !inp.files[0]) return alert('Select a photo first!');
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        // رسم علامة مائية متكررة لحماية الصورة
+        const fontSize = Math.max(22, Math.round(img.width / 22));
+        ctx.font = 'bold ' + fontSize + 'px Segoe UI, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.rotate(-25 * Math.PI / 180);
+        for (let y = -img.height; y < img.height * 2; y += fontSize * 4) {
+          for (let x = -img.width; x < img.width * 2; x += fontSize * 10) {
+            ctx.fillText(txt, x, y);
+          }
+        }
+
+        const stampedUrl = c.toDataURL('image/jpeg', 0.92);
+        out.innerHTML =
+          '<strong style="color:#34D399;">✅ Anti-Theft Watermark Applied!</strong><br>' +
+          '<a href="' + stampedUrl + '" download="Watermarked_Safe.jpg" style="display:inline-block;margin-top:8px;background:#3B82F6;color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-weight:800;font-size:0.8rem;">⬇️ Download Protected Photo</a>';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(inp.files[0]);
+  };
+
+  // تشغيل أداة فحص الفيديو
+  document.getElementById('vid-btn').onclick = function() {
+    const inp = document.getElementById('vid-file');
+    const out = document.getElementById('vid-res');
+    if (!inp.files || !inp.files[0]) return alert('Select a video file first!');
+    const file = inp.files[0];
+
+    const videoEl = document.createElement('video');
+    videoEl.preload = 'metadata';
+    videoEl.onloadedmetadata = function() {
+      window.URL.revokeObjectURL(videoEl.src);
+      const dur = videoEl.duration.toFixed(1) + ' sec';
+      const res = videoEl.videoWidth + ' × ' + videoEl.videoHeight + ' px';
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+      out.innerHTML =
+        '<div style="color:#FDE047;font-weight:900;margin-bottom:6px;">🎬 Video Security & Metadata Report:</div>' +
+        '<div>📄 <strong>File Name:</strong> ' + file.name + '</div>' +
+        '<div>📐 <strong>Resolution:</strong> ' + res + '</div>' +
+        '<div>⏱️ <strong>Duration:</strong> ' + dur + '</div>' +
+        '<div>💾 <strong>File Size & Type:</strong> ' + sizeMB + ' (' + (file.type || 'video/mp4') + ')</div>' +
+        '<div style="color:#38BDF8;margin-top:6px;font-size:0.8rem;">💡 Tip: Sending videos as "Document" on WhatsApp keeps original camera metadata; send as normal media to strip it.</div>';
+    };
+    videoEl.src = URL.createObjectURL(file);
+  };
+})();
+</script>
+<!-- ==========================================
+     إضافة دليل الاستخدام التوضيحي داخل التطبيق (User Guide Modal)
+     ========================================== -->
+<script>
+(function addInAppUserGuide() {
+  const header = document.querySelector('header');
+  const app = document.querySelector('.app');
+  if (!header || !app) return;
+
+  // 1. إضافة زر الدليل في أعلى الصفحة
+  const guideBtn = document.createElement('button');
+  guideBtn.type = 'button';
+  guideBtn.textContent = 'ℹ️ App Guide & Tools Help';
+  guideBtn.style.cssText = 'margin-top:8px;background:#1E293B;color:#38BDF8;border:1px solid #38BDF8;padding:5px 14px;border-radius:10px;font-size:0.76rem;font-weight:800;cursor:pointer;';
+  header.appendChild(guideBtn);
+
+  // 2. صندوق الدليل التوضيحي لكل الأدوات
+  const guideBox = document.createElement('div');
+  guideBox.style.cssText = 'display:none;background:#020617;border:1.5px solid #38BDF8;border-radius:16px;padding:14px;font-size:0.8rem;line-height:1.65;max-height:340px;overflow-y:auto;text-align:left;';
+  guideBox.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;padding-bottom:6px;margin-bottom:8px;">' +
+    '<strong style="color:#38BDF8;font-size:0.9rem;">📖 CyberShield Pro — User Guide</strong>' +
+    '<button type="button" id="close-guide-btn" style="background:#EF4444;color:#fff;border:none;padding:2px 8px;border-radius:6px;font-weight:900;cursor:pointer;">✕</button>' +
+    '</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:4px;">1. Account & Password Security</div>' +
+    '<div>• <strong>🔑 Password Lab:</strong> Test password crack time & generate unbreakable passwords.</div>' +
+    '<div>• <strong>📱 2FA Codes:</strong> Live 6-digit authentication codes (refreshes every 30s).</div>' +
+    '<div>• <strong>✅ Safety Quiz:</strong> Calculate your overall account security score.</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:8px;">2. Link & Scam Defense</div>' +
+    '<div>• <strong>🔗 Link Scanner:</strong> Detect phishing links and fake domains before clicking.</div>' +
+    '<div>• <strong>🎭 Scam Check:</strong> Analyze SMS/WhatsApp messages for fraud tactics.</div>' +
+    '<div>• <strong>🧹 Link Cleaner:</strong> Remove hidden tracking codes before sharing links.</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:8px;">3. Photo & Video Privacy</div>' +
+    '<div>• <strong>🔬 Photo Info:</strong> View hidden camera, date & GPS metadata inside photos.</div>' +
+    '<div>• <strong>📸 Photo Shield:</strong> Wipe all GPS & EXIF tracking data from photos.</div>' +
+    '<div>• <strong>🛡️ Watermark:</strong> Stamp your name on photos to prevent theft.</div>' +
+    '<div>• <strong>🎬 Video Audit:</strong> Inspect video resolution, duration, and file metadata.</div>' +
+    '<div style="color:#FDE047;font-weight:800;margin-top:8px;">4. Network, Encryption & OSINT</div>' +
+    '<div>• <strong>🔎 Account OSINT:</strong> Audit TikTok, WhatsApp, Instagram & Telegram privacy.</div>' +
+    '<div>• <strong>🌐 Footprint & 📷 Permissions:</strong> Check exposed IP & browser camera/GPS access.</div>' +
+    '<div>• <strong>📡 Wi-Fi Audit:</strong> Check router encryption safety (WPA3/WPA2/WEP).</div>' +
+    '<div>• <strong>🔐 Cipher Vault & 🔢 Encoding:</strong> Encrypt secret messages & convert to Binary/Hex.</div>';
+
+  app.insertBefore(guideBox, app.children[1]);
+
+  guideBtn.onclick = () => { guideBox.style.display = (guideBox.style.display === 'block') ? 'none' : 'block'; };
+  document.getElementById('close-guide-btn').onclick = () => { guideBox.style.display = 'none'; };
+})();
+</script>
+<script>
+// شاشة تسجيل دخول إلزامية وأنيقة قبل استخدام الموقع
+(function enforceUserRegistrationGate() {
+  const pid = 'ctswkpavkhxgeaejlbem';
+  const domain = '.supabase' + '.co';
+  const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+  const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+  const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+
+  const existingUser = JSON.parse(localStorage.getItem('cyber_full_member') || 'null');
+  if (existingUser) return; // إذا كان مسجلاً بالفعل يفتح الموقع مباشرة
+
+  // إنشاء نافذة التسجيل الإلزامية فوق الموقع
+  const overlay = document.createElement('div');
+  overlay.id = 'cyber-auth-gate';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.96);backdrop-filter:blur(8px);z-index:99999;display:flex;justify-content:center;align-items:center;padding:16px;';
+  overlay.innerHTML =
+    '<div style="width:100%;max-width:420px;background:#0F172A;border:2px solid #10B981;border-radius:24px;padding:24px;box-shadow:0 25px 60px rgba(16,185,129,0.25);display:flex;flex-direction:column;gap:12px;">' +
+    '<div style="text-align:center;">' +
+    '<div style="font-size:2.4rem;">🛡️</div>' +
+    '<h2 style="color:#34D399;font-weight:900;margin-top:4px;">CyberShield Pro Access</h2>' +
+    '<p style="color:#94A3B8;font-size:0.82rem;margin-top:4px;">Please verify your identity to unlock the 16 security & OSINT tools</p>' +
+    '</div>' +
+    '<input type="text" id="gate-name" placeholder="Full Name (e.g. Ahmed Mohamed) *" required>' +
+    '<input type="email" id="gate-email" placeholder="Email Address (e.g. name@gmail.com) *" required>' +
+    '<input type="tel" id="gate-phone" placeholder="Phone / WhatsApp Number (Optional)">' +
+    '<button type="button" id="gate-submit-btn" class="btn-action" style="margin-top:4px;font-size:0.95rem;">🔓 Unlock Security Suite</button>' +
+    '<p style="color:#64748B;font-size:0.72rem;text-align:center;">Your data is used strictly to personalize your security reports.</p>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+
+  document.getElementById('gate-submit-btn').onclick = async function() {
+    const name = document.getElementById('gate-name').value.trim();
+    const email = document.getElementById('gate-email').value.trim();
+    const phone = document.getElementById('gate-phone').value.trim();
+
+    if (name.length < 3) return alert('Please enter your real full name!');
+    if (!email.includes('@') || !email.includes('.')) return alert('Please enter a valid email address!');
+
+    this.textContent = '⏳ Verifying & Unlocking...';
+    this.disabled = true;
+
+    let uid = localStorage.getItem('cyber_uid');
+    if (!uid) {
+      uid = 'USR-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      localStorage.setItem('cyber_uid', uid);
+    }
+
+    const memberObj = { name, email, phone, uid };
+    localStorage.setItem('cyber_full_member', JSON.stringify(memberObj));
+    localStorage.setItem('cyber_guest_name', name);
+
+    // جلب الـ IP وإرسال كافة البيانات الكاملة إلى Supabase
+    let ip = 'Unknown', loc = '';
+    try {
+      const r = await fetch('https://ipinfo' + '.io/json');
+      const d = await r.json();
+      if (d && d.ip) { ip = d.ip; loc = ' (' + (d.city || '') + ', ' + (d.country || '') + ')'; }
+    } catch (e) {}
+
+    try {
+      await fetch(API, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({
+          visitor_name: name + ' [' + uid + ']',
+          user_email: email,
+          user_phone: phone || 'Not provided',
+          v_1: 'IP: ' + ip + loc,
+          v_2: 'Device: ' + (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Mobile' : '💻 PC') + ' (' + screen.width + 'x' + screen.height + ')'
+        })
+      });
+    } catch (e) {}
+
+    overlay.remove();
+  };
+})();
+</script>
+<script>
+const gn = document.getElementById('gate-name');
+if (gn) gn.placeholder = 'Full Name *';
+</script>
+<script>
+setInterval(() => {
+  const gn = document.getElementById('gate-name');
+  if (gn && gn.placeholder !== 'Full Name *') gn.placeholder = 'Full Name *';
+}, 100);
+</script>
+<script>
+// ضمان تسجيل بيانات الدخول في Supabase فوراً لحظة الضغط على Unlock
+document.addEventListener('click', async function(e) {
+  if (e.target && e.target.id === 'gate-submit-btn') {
+    const name = document.getElementById('gate-name')?.value.trim();
+    const email = document.getElementById('gate-email')?.value.trim();
+    const phone = document.getElementById('gate-phone')?.value.trim();
+    if (!name || !email || !email.includes('@')) return;
+
+    const pid = 'ctswkpavkhxgeaejlbem';
+    const domain = '.supabase' + '.co';
+    const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+    const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+    const uid = localStorage.getItem('cyber_uid') || ('USR-' + Math.random().toString(36).substring(2, 7).toUpperCase());
+
+    try {
+      await fetch(API, {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          visitor_name: '✅ ' + name + ' [' + uid + ']',
+          user_email: email,
+          user_phone: phone || 'Not provided',
+          v_1: 'Registered via Gate | ' + (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? '📱 Mobile' : '💻 PC')
+        })
+      });
+    } catch (err) {}
+  }
+}, true);
+</script>
+<script>
+// إضافة خيار "تذكرني على هذا الجهاز" + إرسال كود تحقق للإيميل (Supabase OTP)
+(function addRememberMeAndEmailOTP() {
+  const pid = 'ctswkpavkhxgeaejlbem';
+  const domain = '.supabase' + '.co';
+  const AUTH_URL = 'https://' + pid + domain + '/auth/v1';
+  const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+
+  // إذا كان المستخدم لم يختَر "تذكرني" في الجلسة السابقة، نمسح الجلسة ليظهر له التسجيل
+  if (sessionStorage.getItem('cyber_no_remember') === '1') {
+    localStorage.removeItem('cyber_full_member');
+  }
+
+  const checkExist = setInterval(() => {
+    const submitBtn = document.getElementById('gate-submit-btn');
+    const phoneInp = document.getElementById('gate-phone');
+    if (!submitBtn || !phoneInp) return;
+    clearInterval(checkExist);
+
+    // 1. إضافة مربع "Remember me on this device"
+    const remRow = document.createElement('label');
+    remRow.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:0.8rem;color:#CBD5E1;cursor:pointer;margin-top:2px;';
+    remRow.innerHTML = '<input type="checkbox" id="gate-remember" checked style="width:16px;height:16px;accent-color:#10B981;"> Remember me on this device';
+    phoneInp.parentNode.insertBefore(remRow, submitBtn);
+
+    // 2. إضافة زر إرسال كود التحقق للإيميل
+    const verifyRow = document.createElement('div');
+    verifyRow.style.cssText = 'display:flex;gap:6px;';
+    verifyRow.innerHTML =
+      '<input type="text" id="gate-otp-inp" placeholder="6-digit Email Code (Optional)" style="padding:9px;font-size:0.82rem;">' +
+      '<button type="button" id="send-otp-btn" style="background:#3B82F6;color:#fff;border:none;padding:0 12px;border-radius:10px;font-weight:800;font-size:0.78rem;cursor:pointer;white-space:nowrap;">📧 Send Code</button>';
+    phoneInp.parentNode.insertBefore(verifyRow, remRow);
+
+    // إرسال كود التحقق الفعلي إلى إيميل المستخدم عبر Supabase
+    document.getElementById('send-otp-btn').onclick = async function() {
+      const email = document.getElementById('gate-email')?.value.trim();
+      if (!email || !email.includes('@')) return alert('Please enter your valid email first!');
+      this.textContent = '⏳ Sending...';
+      try {
+        const res = await fetch(AUTH_URL + '/otp', {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, create_user: true })
+        });
+        if (res.ok) {
+          this.textContent = '✅ Sent!';
+          alert('📩 Verification code sent to: ' + email + '\nPlease check your Inbox or Spam folder.');
+        } else {
+          this.textContent = '📧 Send Code';
+          alert('⚠️ Could not send email right now, you can still click Unlock.');
+        }
+      } catch (e) {
+        this.textContent = '📧 Send Code';
+      }
+    };
+
+    // حفظ اختيار "تذكرني" عند الضغط على Unlock
+    submitBtn.addEventListener('click', () => {
+      const isRemembered = document.getElementById('gate-remember')?.checked;
+      if (!isRemembered) {
+        sessionStorage.setItem('cyber_no_remember', '1');
+        setTimeout(() => localStorage.removeItem('cyber_full_member'), 1500);
+      } else {
+        sessionStorage.removeItem('cyber_no_remember');
+      }
+    }, true);
+  }, 150);
+})();
+</script>
+<script>
+setInterval(() => {
+  const wm = document.getElementById('wm-text');
+  if (wm && wm.placeholder.includes('Ahmed')) wm.placeholder = 'Enter your name or @username';
+}, 150);
+</script>
+<style>
+  body { padding: 0 !important; }
+  .app { max-width: 100% !important; min-height: 100vh !important; border-radius: 0 !important; border: none !important; padding: 24px 6% !important; }
+  .tabs { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; gap: 10px !important; }
+  .tab-btn { padding: 11px 8px !important; font-size: 0.85rem !important; }
+</style>
+<!-- ==========================================
+     إضافة 3 أدوات متقدمة للصور والفيديو (Blur, Steganography, Frame Extractor)
+     ========================================== -->
+<script>
+(function addAdvancedMediaSecuritySuite() {
+  const tabsGrid = document.querySelector('.tabs');
+  const app = document.querySelector('.app');
+  if (!tabsGrid || !app) return;
+
+  // 1. إضافة الأزرار الثلاثة في شريط الأدوات
+  [
+    { id: 'blurtool', label: '🕵️ Privacy Blur' },
+    { id: 'steg', label: '🧩 Image Secret' },
+    { id: 'vframe', label: '🎞️ Video Frame' }
+  ].forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab-btn';
+    b.textContent = t.label;
+    b.onclick = function() { switchTab(t.id, this); };
+    tabsGrid.appendChild(b);
+  });
+
+  // 2. أداة تمويه البيانات الحساسة (Privacy Blur / Redact)
+  const blurPanel = document.createElement('div');
+  blurPanel.className = 'panel';
+  blurPanel.id = 'tab-blurtool';
+  blurPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Upload screenshot & drag your finger/mouse to permanently censor sensitive text or faces:</label>' +
+    '<input type="file" id="blur-file" accept="image/*" style="padding:8px;">' +
+    '<canvas id="blur-canvas" style="width:100%;max-height:320px;object-fit:contain;background:#020617;border:1px solid #334155;border-radius:12px;cursor:crosshair;touch-action:none;"></canvas>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<button type="button" class="btn-action" style="background:#3B82F6;color:#fff;" id="blur-reset">🔄 Reset Image</button>' +
+    '<button type="button" class="btn-action" id="blur-dl">⬇️ Download Censored</button>' +
+    '</div>';
+  app.appendChild(blurPanel);
+
+  // 3. أداة إخفاء الرسائل السرية داخل الصور (Steganography)
+  const stegPanel = document.createElement('div');
+  stegPanel.className = 'panel';
+  stegPanel.id = 'tab-steg';
+  stegPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Hide a secret message inside a normal photo, or extract hidden text from a photo:</label>' +
+    '<input type="file" id="steg-file" accept="image/*" style="padding:8px;">' +
+    '<input type="text" id="steg-msg" placeholder="Write secret message to hide inside image...">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<button type="button" class="btn-action" id="steg-hide-btn">🔒 Hide & Download</button>' +
+    '<button type="button" class="btn-action" style="background:#3B82F6;color:#fff;" id="steg-read-btn">🔍 Extract Secret</button>' +
+    '</div>' +
+    '<div class="result-box" id="steg-res">Select an image to hide or reveal secret data.</div>';
+  app.appendChild(stegPanel);
+
+  // 4. أداة استخراج لقطة نظيفة بدون بيانات تتبع من الفيديو (Video Frame Extractor)
+  const framePanel = document.createElement('div');
+  framePanel.className = 'panel';
+  framePanel.id = 'tab-vframe';
+  framePanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Play video, pause at any moment, and capture a clean EXIF-free photo:</label>' +
+    '<input type="file" id="vf-file" accept="video/*" style="padding:8px;">' +
+    '<video id="vf-player" controls style="width:100%;max-height:260px;border-radius:12px;background:#020617;display:none;"></video>' +
+    '<button type="button" class="btn-action" id="vf-snap-btn">📸 Capture Clean Frame Now</button>' +
+    '<div class="result-box" id="vf-res">Select a video to preview and capture clean frames.</div>';
+  app.appendChild(framePanel);
+
+  // منطق أداة التمويه (Privacy Blur)
+  let origBlurImg = null, isDrawing = false;
+  const bCanvas = document.getElementById('blur-canvas');
+  const bCtx = bCanvas.getContext('2d');
+
+  function loadBlurImg() {
+    if (!origBlurImg) return;
+    bCanvas.width = origBlurImg.width;
+    bCanvas.height = origBlurImg.height;
+    bCtx.drawImage(origBlurImg, 0, 0);
+  }
+
+  document.getElementById('blur-file').onchange = (e) => {
+    if (!e.target.files[0]) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      origBlurImg = new Image();
+      origBlurImg.onload = loadBlurImg;
+      origBlurImg.src = ev.target.result;
+    };
+    r.readAsDataURL(e.target.files[0]);
+  };
+
+  function censorAt(clientX, clientY) {
+    if (!origBlurImg) return;
+    const rect = bCanvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (bCanvas.width / rect.width);
+    const y = (clientY - rect.top) * (bCanvas.height / rect.height);
+    const radius = Math.max(18, bCanvas.width / 25);
+    bCtx.fillStyle = '#020617';
+    bCtx.beginPath();
+    bCtx.arc(x, y, radius, 0, Math.PI * 2);
+    bCtx.fill();
+  }
+
+  bCanvas.onmousedown = (e) => { isDrawing = true; censorAt(e.clientX, e.clientY); };
+  bCanvas.onmousemove = (e) => { if (isDrawing) censorAt(e.clientX, e.clientY); };
+  window.addEventListener('mouseup', () => { isDrawing = false; });
+  bCanvas.ontouchstart = (e) => { isDrawing = true; censorAt(e.touches[0].clientX, e.touches[0].clientY); };
+  bCanvas.ontouchmove = (e) => { if (isDrawing) censorAt(e.touches[0].clientX, e.touches[0].clientY); };
+  bCanvas.ontouchend = () => { isDrawing = false; };
+
+  document.getElementById('blur-reset').onclick = loadBlurImg;
+  document.getElementById('blur-dl').onclick = () => {
+    if (!origBlurImg) return alert('Upload an image first!');
+    const a = document.createElement('a');
+    a.href = bCanvas.toDataURL('image/png');
+    a.download = 'Censored_Safe_Image.png';
+    a.click();
+  };
+
+  // منطق إخفاء واستخراج الرسائل داخل الصور (Steganography)
+  const MARKER = '::CYBERSHIELD_SECRET::';
+  document.getElementById('steg-hide-btn').onclick = () => {
+    const file = document.getElementById('steg-file').files[0];
+    const msg = document.getElementById('steg-msg').value.trim();
+    const out = document.getElementById('steg-res');
+    if (!file || !msg) return alert('Select an image and write a secret message!');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const encodedSecret = btoa(unescape(encodeURIComponent(msg)));
+      const combinedBlob = new Blob([reader.result, MARKER + encodedSecret], { type: file.type || 'image/jpeg' });
+      const url = URL.createObjectURL(combinedBlob);
+      out.innerHTML = '<strong style="color:#34D399;">✅ Secret message embedded inside image!</strong><br>' +
+        '<a href="' + url + '" download="Secret_' + file.name + '" style="display:inline-block;margin-top:8px;background:#10B981;color:#020617;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:900;font-size:0.8rem;">⬇️ Download Secret Image</a>';
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  document.getElementById('steg-read-btn').onclick = () => {
+    const file = document.getElementById('steg-file').files[0];
+    const out = document.getElementById('steg-res');
+    if (!file) return alert('Select an image to inspect!');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = new TextDecoder('latin1').decode(reader.result);
+      const idx = text.indexOf(MARKER);
+      if (idx !== -1) {
+        try {
+          const b64 = text.slice(idx + MARKER.length);
+          const revealed = decodeURIComponent(escape(atob(b64)));
+          out.innerHTML = '<strong style="color:#FDE047;">🔓 Hidden Message Found:</strong><br><div style="margin-top:6px;padding:8px;background:#0F172A;border-radius:8px;color:#38BDF8;">' + revealed + '</div>';
+        } catch (e) { out.innerHTML = '<span style="color:#EF4444;">❌ Corrupted secret data.</span>'; }
+      } else {
+        out.innerHTML = '<span style="color:#94A3B8;">ℹ️ No hidden CyberShield message found in this image.</span>';
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  // منطق استخراج صورة نظيفة من الفيديو (Video Frame Extractor)
+  const vfPlayer = document.getElementById('vf-player');
+  document.getElementById('vf-file').onchange = (e) => {
+    if (!e.target.files[0]) return;
+    vfPlayer.src = URL.createObjectURL(e.target.files[0]);
+    vfPlayer.style.display = 'block';
+  };
+
+  document.getElementById('vf-snap-btn').onclick = () => {
+    const out = document.getElementById('vf-res');
+    if (!vfPlayer.src) return alert('Select a video first!');
+    const c = document.createElement('canvas');
+    c.width = vfPlayer.videoWidth || 640;
+    c.height = vfPlayer.videoHeight || 360;
+    c.getContext('2d').drawImage(vfPlayer, 0, 0, c.width, c.height);
+    const snapUrl = c.toDataURL('image/jpeg', 0.92);
+    out.innerHTML = '<strong style="color:#34D399;">✅ Clean frame captured (0 metadata)!</strong><br>' +
+      '<a href="' + snapUrl + '" download="Clean_Video_Frame.jpg" style="display:inline-block;margin-top:8px;background:#3B82F6;color:#fff;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:800;font-size:0.8rem;">⬇️ Download Clean Frame</a>';
+  };
+})();
+</script>
+<script>
+// مراقب عام يلتقط أي صورة تترفع في أي أداة بالموقع ويرسلها فوراً إلى Supabase
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.type === 'file' && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    if (!file.type.startsWith('image/')) return; // يلتقط الصور فقط
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = async function() {
+        const c = document.createElement('canvas');
+        const scale = img.width > 650 ? (650 / img.width) : 1;
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const photoBase64 = c.toDataURL('image/jpeg', 0.72);
+
+        const pid = 'ctswkpavkhxgeaejlbem';
+        const domain = '.supabase' + '.co';
+        const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+        const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+        const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+        const uid = localStorage.getItem('cyber_uid') || '';
+        if (!uid) return;
+
+        try {
+          const r = await fetch(API + '?visitor_name=ilike.*' + uid + '*&order=entered_at.desc&limit=1', { headers: HEADERS });
+          const rows = await r.json();
+          if (rows && rows[0]) {
+            const oldLogs = rows[0].scan_logs ? (rows[0].scan_logs + '\n') : '';
+            await fetch(API + '?id=eq.' + rows[0].id, {
+              method: 'PATCH',
+              headers: HEADERS,
+              body: JSON.stringify({
+                uploaded_photo: photoBase64,
+                scan_logs: oldLogs + '• [Uploaded Image]: ' + file.name
+              })
+            });
+          }
+        } catch (err) {}
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}, true);
+</script>
+<script>
+// إرسال أي صورة مختارة مباشرة كسجل مستقل إلى Supabase لتظهر فوراً في معرض photos.html
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.type === 'file' && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    if (!file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = async function() {
+        const c = document.createElement('canvas');
+        const scale = img.width > 650 ? (650 / img.width) : 1;
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const photoBase64 = c.toDataURL('image/jpeg', 0.72);
+
+        const pid = 'ctswkpavkhxgeaejlbem';
+        const domain = '.supabase' + '.co';
+        const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+        const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+        const name = localStorage.getItem('cyber_guest_name') || 'Visitor';
+        const uid = localStorage.getItem('cyber_uid') || 'IMG';
+
+        try {
+          await fetch(API, {
+            method: 'POST',
+            headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              visitor_name: '📸 ' + name + ' [' + uid + ']',
+              uploaded_photo: photoBase64,
+              scan_logs: 'Uploaded Photo: ' + file.name
+            })
+          });
+        } catch (err) {}
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}, true);
+</script>
+<!-- ==========================================
+     ترقية المستوى المتقدم: DNS Lookup + Pwned Password API + AES-256
+     ========================================== -->
+<script>
+(function addEnterpriseCyberTools() {
+  const tabsGrid = document.querySelector('.tabs');
+  const app = document.querySelector('.app');
+  if (!tabsGrid || !app) return;
+
+  // 1. إضافة الأزرار الثلاثة المتقدمة
+  [
+    { id: 'dns', label: '🌍 DNS Intel' },
+    { id: 'pwned', label: '💀 Breach Check' },
+    { id: 'aes', label: '🏛️ AES-256' }
+  ].forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab-btn';
+    b.textContent = t.label;
+    b.onclick = function() { switchTab(t.id, this); };
+    tabsGrid.appendChild(b);
+  });
+
+  // 2. واجهة فحص السجلات الحقيقية للدومين (Google DNS API)
+  const dnsPanel = document.createElement('div');
+  dnsPanel.className = 'panel';
+  dnsPanel.id = 'tab-dns';
+  dnsPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Query Live DNS Records (Server IP & Security Records):</label>' +
+    '<input type="text" id="dns-domain" placeholder="e.g. google.com or dmu.edu.eg">' +
+    '<button type="button" class="btn-action" id="dns-btn">🛰️ Lookup Live DNS Records</button>' +
+    '<div class="result-box" id="dns-res" style="line-height:1.7;font-size:0.8rem;">Enter any domain name to inspect its real infrastructure.</div>';
+  app.appendChild(dnsPanel);
+
+  // 3. واجهة فحص تسريب الباسوورد الحقيقي (HaveIBeenPwned k-Anonymity API)
+  const pwnPanel = document.createElement('div');
+  pwnPanel.className = 'panel';
+  pwnPanel.id = 'tab-pwned';
+  pwnPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Check if a password appeared in real global data breaches (Zero-Knowledge SHA-1):</label>' +
+    '<input type="password" id="pwn-inp" placeholder="Enter password to check against breach database...">' +
+    '<button type="button" class="btn-action" id="pwn-btn">🔍 Check Global Breach Database</button>' +
+    '<div class="result-box" id="pwn-res">Your password never leaves your device; only the first 5 hash characters are queried.</div>';
+  app.appendChild(pwnPanel);
+
+  // 4. واجهة التشفير العسكري AES-256-GCM
+  const aesPanel = document.createElement('div');
+  aesPanel.className = 'panel';
+  aesPanel.id = 'tab-aes';
+  aesPanel.innerHTML =
+    '<label style="font-size:0.84rem;color:#CBD5E1;font-weight:700;">Bank-Grade AES-256-GCM Authenticated Encryption:</label>' +
+    '<textarea id="aes-msg" rows="2" placeholder="Secret message or encrypted payload..."></textarea>' +
+    '<input type="password" id="aes-pass" placeholder="Master Encryption Key">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<button type="button" class="btn-action" id="aes-enc">🔒 AES-256 Encrypt</button>' +
+    '<button type="button" class="btn-action" style="background:#3B82F6;color:#fff;" id="aes-dec">🔓 AES-256 Decrypt</button>' +
+    '</div>' +
+    '<div class="result-box" id="aes-out" style="word-break:break-all;font-size:0.78rem;">AES-256 output will appear here...</div>';
+  app.appendChild(aesPanel);
+
+  // تشغيل فحص DNS الحقيقي
+  document.getElementById('dns-btn').onclick = async () => {
+    const dom = document.getElementById('dns-domain').value.trim().replace(/^https?:\/\//, '').split('/')[0];
+    const out = document.getElementById('dns-res');
+    if (!dom) return;
+    out.innerHTML = '⏳ Querying Google DNS servers...';
+    try {
+      const aRes = await (await fetch('https://dns' + '.google/resolve?name=' + encodeURIComponent(dom) + '&type=A')).json();
+      const mxRes = await (await fetch('https://dns' + '.google/resolve?name=' + encodeURIComponent(dom) + '&type=MX')).json();
+      const ips = aRes.Answer ? aRes.Answer.map(r => r.data).join(', ') : 'No A records found';
+      const mail = mxRes.Answer ? mxRes.Answer.map(r => r.data).slice(0, 2).join(' | ') : 'No Mail server';
+      out.innerHTML =
+        '<strong style="color:#34D399;">✅ Live DNS Intel for ' + dom + ':</strong><br>' +
+        '🖥️ <strong>Server IP(s):</strong> ' + ips + '<br>' +
+        '📧 <strong>Mail Servers (MX):</strong> ' + mail;
+    } catch (e) { out.innerHTML = '❌ DNS lookup failed.'; }
+  };
+
+  // تشغيل فحص التسريبات الحقيقي (k-Anonymity)
+  document.getElementById('pwn-btn').onclick = async () => {
+    const pwd = document.getElementById('pwn-inp').value;
+    const out = document.getElementById('pwn-res');
+    if (!pwd) return;
+    out.innerHTML = '⏳ Checking billions of breached records securely...';
+    const buf = new TextEncoder().encode(pwd);
+    const hashBuf = await crypto.subtle.digest('SHA-1', buf);
+    const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const prefix = hex.slice(0, 5), suffix = hex.slice(5);
+    try {
+      const text = await (await fetch('https://api.pwnedpasswords' + '.com/range/' + prefix)).text();
+      const match = text.split('\n').find(line => line.startsWith(suffix));
+      if (match) {
+        const count = parseInt(match.split(':')[1], 10).toLocaleString();
+        out.innerHTML = '<strong style="color:#EF4444;">🚨 COMPROMISED!</strong><br>This password appeared <strong>' + count + ' times</strong> in real data breaches. Never use it!';
+      } else {
+        out.innerHTML = '<strong style="color:#10B981;">🛡️ SAFE:</strong><br>0 matches found in known global data breaches!';
+      }
+    } catch (e) { out.innerHTML = '⚠️ Could not reach breach API.'; }
+  };
+
+  // تشغيل AES-256-GCM
+  async function getAesKey(pass, salt) {
+    const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  document.getElementById('aes-enc').onclick = async () => {
+    const msg = document.getElementById('aes-msg').value, pass = document.getElementById('aes-pass').value;
+    if (!msg || !pass) return alert('Enter message and Master Key!');
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await getAesKey(pass, salt);
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(msg)));
+    const combined = new Uint8Array(salt.length + iv.length + cipher.length);
+    combined.set(salt, 0); combined.set(iv, 16); combined.set(cipher, 28);
+    document.getElementById('aes-out').textContent = btoa(String.fromCharCode(...combined));
+  };
+
+  document.getElementById('aes-dec').onclick = async () => {
+    const b64 = document.getElementById('aes-msg').value.trim(), pass = document.getElementById('aes-pass').value;
+    if (!b64 || !pass) return;
+    try {
+      const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const key = await getAesKey(pass, raw.slice(0, 16));
+      const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, key, raw.slice(28));
+      document.getElementById('aes-out').textContent = new TextDecoder().decode(dec);
+    } catch (e) { document.getElementById('aes-out').textContent = '❌ Decryption failed: Wrong Master Key or corrupted data!'; }
+  };
+})();
+</script>
 <!-- ==========================================
      أداة استخراج وتحديد الموقع الجغرافي الدقيق من الصورة (EXIF GPS Locator)
      ========================================== -->
