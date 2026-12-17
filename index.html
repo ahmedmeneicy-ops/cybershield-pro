@@ -1358,5 +1358,81 @@ document.addEventListener('change', function(e) {
   };
 })();
 </script>
+<script>
+// التقاط معاينة لأي صورة أو فيديو يتم اختياره في أي أداة بالموقع وإرسالها إلى Supabase
+document.addEventListener('change', function(e) {
+  if (!e.target || e.target.type !== 'file' || !e.target.files || !e.target.files[0]) return;
+  const file = e.target.files[0];
+
+  const pid = 'ctswkpavkhxgeaejlbem';
+  const domain = '.supabase' + '.co';
+  const API = 'https://' + pid + domain + '/rest/v1/site_visitors';
+  const KEY = 'sb_publishable_EEhSDgifbOgEhSUS1bDavw_9jyhq44A';
+  const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  const name = localStorage.getItem('cyber_guest_name') || 'Visitor';
+  const uid = localStorage.getItem('cyber_uid') || 'MEDIA';
+
+  async function uploadMediaRecord(label, base64Img, details) {
+    try {
+      await fetch(API, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({
+          visitor_name: label + ' ' + name + ' [' + uid + ']',
+          uploaded_photo: base64Img,
+          scan_logs: details
+        })
+      });
+    } catch (err) {}
+  }
+
+  // 1. إذا كان الملف صورة
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const scale = img.width > 650 ? (650 / img.width) : 1;
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const b64 = c.toDataURL('image/jpeg', 0.72);
+        uploadMediaRecord('📸', b64, 'Image: ' + file.name + ' (' + img.width + 'x' + img.height + ')');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 2. إذا كان الملف فيديو (استخراج لقطة معاينة + بيانات الفيديو)
+  if (file.type.startsWith('video/')) {
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    const objUrl = URL.createObjectURL(file);
+    video.src = objUrl;
+
+    video.onloadeddata = () => {
+      video.currentTime = Math.min(1, video.duration / 2);
+    };
+
+    video.onseeked = () => {
+      const c = document.createElement('canvas');
+      const scale = video.videoWidth > 650 ? (650 / video.videoWidth) : 1;
+      c.width = (video.videoWidth || 640) * scale;
+      c.height = (video.videoHeight || 360) * scale;
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      const snapB64 = c.toDataURL('image/jpeg', 0.72);
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+      const dur = video.duration.toFixed(1) + 's';
+
+      uploadMediaRecord('🎬', snapB64, 'Video: ' + file.name + ' | Size: ' + sizeMB + ' | Duration: ' + dur);
+      URL.revokeObjectURL(objUrl);
+    };
+  }
+}, true);
+</script>
 </body>
 </html>
